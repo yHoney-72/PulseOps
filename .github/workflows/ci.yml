@@ -73,15 +73,15 @@ jobs:
   docker:
     name: Validate Compose & Dockerfiles
     runs-on: ubuntu-latest
+    env:
+      PULSEOPS_DB_PASSWORD: ci-validation-placeholder
+      KEYCLOAK_ADMIN_PASSWORD: ci-validation-placeholder
+      PULSEOPS_API_KEY: ci-validation-placeholder
+      PULSEOPS_OPERATOR_API_KEY: ci-validation-placeholder
     steps:
       - uses: actions/checkout@v7
 
       - name: Validate root docker-compose.yml
-        env:
-          PULSEOPS_DB_PASSWORD: ci-validation-placeholder
-          KEYCLOAK_ADMIN_PASSWORD: ci-validation-placeholder
-          PULSEOPS_API_KEY: ci-validation-placeholder
-          PULSEOPS_OPERATOR_API_KEY: ci-validation-placeholder
         run: docker compose config --quiet
 
       - name: Build control-plane images
