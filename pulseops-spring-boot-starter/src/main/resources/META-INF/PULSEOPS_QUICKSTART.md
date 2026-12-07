@@ -27,7 +27,7 @@ Add the starter dependency:
 
 ```xml
 <dependency>
-    <groupId>com.pulseops</groupId>
+    <groupId>io.github.yhoney-72</groupId>
     <artifactId>pulseops-spring-boot-starter</artifactId>
     <version>1.0.0</version>
 </dependency>
@@ -97,7 +97,7 @@ details hidden. `/pulseops/chaos` and `/pulseops/heal` require `PULSEOPS_OPERATO
 Brain Service holds only the latest snapshot per instance in bounded, in-memory storage;
 this is not durable telemetry.
 
-For a locally built starter, run `mvn clean install` from `pulseops-spring-boot-starter` to install `com.pulseops:pulseops-spring-boot-starter:1.0.0` into your local Maven repository. This does not publish it to a remote repository. Set `pulseops.enabled=false` to turn off registration and `/pulseops/**` routes; the independent Actuator access filter remains active. Set `pulseops.quickstart.enabled=false` if you do not want the quickstart file generated. `pulseops.server-url` must be a valid HTTP(S) base URL without credentials, query, or fragment; `pulseops.log-buffer-size` must be at least 1. See the starter `README.md` for the property reference.
+For a locally built starter, run `mvn clean install` from `pulseops-spring-boot-starter` to install `io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0` into your local Maven repository. This does not publish it to a remote repository. Set `pulseops.enabled=false` to turn off registration and `/pulseops/**` routes; the independent Actuator access filter remains active. Set `pulseops.quickstart.enabled=false` if you do not want the quickstart file generated. `pulseops.server-url` must be a valid HTTP(S) base URL without credentials, query, or fragment; `pulseops.log-buffer-size` must be at least 1. See the starter `README.md` for the property reference.
 
 ## 3. Start the local control plane
 

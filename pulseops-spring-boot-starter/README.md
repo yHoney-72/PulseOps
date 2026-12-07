@@ -139,11 +139,23 @@ snapshots (7 days) and operator action history (90 days) are persisted by Brain 
 
 ## Maven dependency consumption
 
-The starter coordinates are `com.pulseops:pulseops-spring-boot-starter:1.0.0`.
+The starter coordinates are `io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0`.
 
-### Option A: Consume from GitHub Packages
+### Option A: Consume from Maven Central (no token required)
 
-Add the repository and dependency to your Spring Boot **3.x** (3.3.4 verified), **Java 17+** Servlet/MVC `pom.xml`:
+Add the dependency to your Spring Boot **3.x** (3.3.4 verified), **Java 17+** Servlet/MVC `pom.xml`:
+
+```xml
+<dependency>
+    <groupId>io.github.yhoney-72</groupId>
+    <artifactId>pulseops-spring-boot-starter</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
+### Option B: Consume from GitHub Packages
+
+Add the GitHub Packages repository and configure a GitHub Personal Access Token (`read:packages`) in `~/.m2/settings.xml`:
 
 ```xml
 <repositories>
@@ -152,15 +164,7 @@ Add the repository and dependency to your Spring Boot **3.x** (3.3.4 verified), 
         <url>https://maven.pkg.github.com/yHoney-72/PulseOps</url>
     </repository>
 </repositories>
-
-<dependency>
-    <groupId>com.pulseops</groupId>
-    <artifactId>pulseops-spring-boot-starter</artifactId>
-    <version>1.0.0</version>
-</dependency>
 ```
-
-GitHub Packages requires authentication even for public repositories. Configure a GitHub Personal Access Token (`read:packages` scope) in `~/.m2/settings.xml`:
 
 ```xml
 <settings>
@@ -174,7 +178,7 @@ GitHub Packages requires authentication even for public repositories. Configure 
 </settings>
 ```
 
-### Option B: Build and install locally
+### Option C: Build and install locally
 
 ```sh
 cd pulseops-spring-boot-starter
@@ -187,8 +191,13 @@ graph includes Spring Boot Web MVC, Actuator, and auto-configuration. Test depen
 are not transitive, and the configuration processor is optional. The build also packages
 `-sources.jar` and `-javadoc.jar`.
 
-To publish a new version to GitHub Packages, configure a token with `write:packages` in
-`~/.m2/settings.xml` and run:
+To publish to **Maven Central** (`central` server in `~/.m2/settings.xml` + GPG key):
+
+```sh
+mvn clean deploy -Pcentral -Dgpg.passphrase="YOUR_GPG_PASSPHRASE"
+```
+
+To publish to **GitHub Packages** (`github` server with `write:packages` in `~/.m2/settings.xml`):
 
 ```sh
 mvn clean deploy -Ppublish

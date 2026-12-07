@@ -11,10 +11,10 @@ cd pulseops-spring-boot-starter
 mvn clean install
 cd ../consumer-verification
 mvn clean verify
-mvn dependency:tree -Dincludes=com.pulseops:pulseops-spring-boot-starter
+mvn dependency:tree -Dincludes=io.github.yhoney-72:pulseops-spring-boot-starter
 ```
 
-The starter artifact is `com.pulseops:pulseops-spring-boot-starter:1.0.0`. `mvn clean
+The starter artifact is `io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0`. `mvn clean
 verify` starts a random-port web application, confirms starter beans are available,
 captures automatic registration, repeated heartbeat requests, and observability snapshots
 at an ephemeral local HTTP fixture, and calls authenticated `/pulseops/runtime` and

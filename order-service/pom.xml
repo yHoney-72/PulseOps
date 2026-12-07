@@ -49,7 +49,7 @@
         </dependency>
 
         <dependency>
-            <groupId>com.pulseops</groupId>
+            <groupId>io.github.yhoney-72</groupId>
             <artifactId>pulseops-spring-boot-starter</artifactId>
             <version>1.0.0</version>
         </dependency>

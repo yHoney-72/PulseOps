@@ -64,10 +64,9 @@ cd ../consumer-verification
 mvn clean verify
 ```
 
-This installs `com.pulseops:pulseops-spring-boot-starter:1.0.0` in the local Maven
+This installs `io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0` in the local Maven
 repository (`~/.m2/repository`) and verifies the independent example against it. For external
-projects, the `1.0.0` artifact is also published to GitHub Packages at
-`https://maven.pkg.github.com/yHoney-72/PulseOps` (see
+projects, the `1.0.0` coordinates are `io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0` (see
 [Starter Maven consumption](pulseops-spring-boot-starter/README.md#maven-dependency-consumption)).
 
 ### Start the Control Plane (Dashboard, Brain Service, PostgreSQL, Keycloak, MCP Server)
@@ -188,7 +187,7 @@ Add the dependency to the consumer `pom.xml`:
 
 ```xml
 <dependency>
-    <groupId>com.pulseops</groupId>
+    <groupId>io.github.yhoney-72</groupId>
     <artifactId>pulseops-spring-boot-starter</artifactId>
     <version>1.0.0</version>
 </dependency>
