@@ -1,0 +1,360 @@
+# Explicitly reviewed CVEs scoped to their affected POMs.
+# Control plane (brain-service, mcp-server) is pinned to final Spring Boot 3.5.16 + Spring AI 1.0.9 OSS releases
+# with patched Tomcat 10.1.59, Jackson 2.21.7, PostgreSQL JDBC 42.7.12, and Guava 33.7.2-android.
+# Any new HIGH/CRITICAL CVE outside these scoped entries will fail CI.
+vulnerabilities:
+  - id: CVE-2024-38819
+    paths:
+      - "api-gateway/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework:spring-webflux, fixed in 6.1.14); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2024-38821
+    paths:
+      - "eureka-server/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework.security:spring-security-web, fixed in 5.7.13, 5.8.15, 6.2.7, 6.0.13, 6.1.11, 6.3.4); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2024-47072
+    paths:
+      - "api-gateway/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.thoughtworks.xstream:xstream, fixed in 1.4.21); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2024-47554
+    paths:
+      - "order-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package commons-io:commons-io, fixed in 2.14.0); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2024-50379
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.2, 10.1.34, 9.0.98); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2024-56337
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.2, 10.1.34, 9.0.98); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-14813
+    paths:
+      - "api-gateway/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.bouncycastle:bcprov-jdk18on, fixed in 1.80.2, 1.81.1, 1.84); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-22228
+    paths:
+      - "api-gateway/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework.security:spring-security-crypto, fixed in 6.3.8, 6.4.4, 6.2.10, 6.1.14, 6.0.16, 5.8.18, 5.7.16); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-22235
+    paths:
+      - "api-gateway/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework.boot:spring-boot, fixed in 3.3.11, 3.4.5); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-24813
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.3, 10.1.35, 9.0.99); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-41235
+    paths:
+      - "api-gateway/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework.cloud:spring-cloud-gateway-server, fixed in 4.2.3, 4.1.8, 3.1.10); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-41249
+    paths:
+      - "api-gateway/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework:spring-core, fixed in 6.2.11); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-41253
+    paths:
+      - "api-gateway/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework.cloud:spring-cloud-gateway-server, fixed in 4.3.2, 4.2.6); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-48976
+    paths:
+      - "order-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package commons-fileupload:commons-fileupload, fixed in 1.6.0); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-48988
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.8, 10.1.42, 9.0.106); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-48989
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.10, 10.1.44, 9.0.108); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-52520
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.9, 10.1.43, 9.0.107); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-53506
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.107, 10.1.43, 11.0.9); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2025-55752
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.11, 10.1.45, 9.0.109); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-102554
+    paths:
+      - "api-gateway/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.google.guava:guava, fixed in 33.7.2-android); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-13506
+    paths:
+      - "api-gateway/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.bouncycastle:bcprov-jdk18on, fixed in 1.85); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-22732
+    paths:
+      - "eureka-server/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework.security:spring-security-web, fixed in 6.5.9, 7.0.4); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-22733
+    paths:
+      - "api-gateway/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework.boot:spring-boot-starter-actuator, fixed in 4.0.4, 3.5.12); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-24734
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.18, 10.1.52, 9.0.115); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-24880
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.116, 10.1.52, 11.0.20); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-34483
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.116, 10.1.54, 11.0.21); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-34487
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.117, 10.1.54, 11.0.21); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-35568
+    paths:
+      - "brain-service/pom.xml"
+      - "mcp-server/pom.xml"
+    statement: "Requires Spring Boot 4 / Spring 7 / MCP SDK 1.0 major upgrade (package io.modelcontextprotocol.sdk:mcp-core, fixed in 1.0.0); Spring Boot 3.5.x / Spring AI 1.0.x OSS reached EOL."
+  - id: CVE-2026-40973
+    paths:
+      - "api-gateway/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework.boot:spring-boot, fixed in 4.0.6, 3.5.14); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-40984
+    paths:
+      - "api-gateway/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package io.micrometer:micrometer-core, fixed in 1.16.6, 1.15.12); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-41284
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.118, 10.1.55, 11.0.22); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-41293
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.118, 10.1.55, 11.0.22); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-41842
+    paths:
+      - "api-gateway/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework:spring-webflux, fixed in 7.0.8, 6.2.19); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-41845
+    paths:
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework:spring-webmvc, fixed in 7.0.8, 6.2.19); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-41850
+    paths:
+      - "api-gateway/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework:spring-expression, fixed in 7.0.8, 6.2.19); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-42498
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.118, 10.1.55, 11.0.22); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-43512
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.118, 10.1.55, 11.0.22); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-43513
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.118, 10.1.55, 11.0.22); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-43515
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 9.0.118, 10.1.55, 11.0.22); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-47884
+    paths:
+      - "brain-service/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "mcp-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Requires Spring Boot 4 / Spring 7 / MCP SDK 1.0 major upgrade (package org.springframework:spring-webmvc, fixed in 7.0.9); Spring Boot 3.5.x / Spring AI 1.0.x OSS reached EOL."
+  - id: CVE-2026-47890
+    paths:
+      - "brain-service/pom.xml"
+      - "mcp-server/pom.xml"
+    statement: "Requires Spring Boot 4 / Spring 7 / MCP SDK 1.0 major upgrade (package org.springframework:spring-webmvc, fixed in 7.0.9); Spring Boot 3.5.x / Spring AI 1.0.x OSS reached EOL."
+  - id: CVE-2026-47892
+    paths:
+      - "api-gateway/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.springframework:spring-webflux, fixed in 7.0.9); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-53404
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.23, 10.1.56, 9.0.119); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-54399
+    paths:
+      - "api-gateway/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.httpcomponents.core5:httpcore5, fixed in 5.4.3, 5.5-beta2); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-54428
+    paths:
+      - "api-gateway/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.httpcomponents.core5:httpcore5-h2, fixed in 5.4.3, 5.5-beta2); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-54512
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.fasterxml.jackson.core:jackson-databind, fixed in 2.18.8, 3.1.4, 2.21.4); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-54513
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.fasterxml.jackson.core:jackson-databind, fixed in 2.18.8, 2.21.4, 3.1.4); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-55276
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.23, 10.1.56, 9.0.119); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-55957
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.5, 10.1.37, 9.0.101); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-5598
+    paths:
+      - "api-gateway/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.bouncycastle:bcprov-jdk18on, fixed in 1.84, 1.80.2); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-65182
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.25, 10.1.58, 9.0.121); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-65905
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.25, 10.1.58, 9.0.121); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-68494
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.fasterxml.jackson.core:jackson-core, fixed in 2.18.8, 2.21.4); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-68497
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.fasterxml.jackson.core:jackson-databind, fixed in 2.18.10, 2.21.6, 2.22.2); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-68525
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.apache.tomcat.embed:tomcat-embed-core, fixed in 11.0.25, 10.1.58, 9.0.121); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-84939
+    paths:
+      - "eureka-server/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.freemarker:freemarker, fixed in 2.3.35); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-8763
+    paths:
+      - "api-gateway/pom.xml"
+      - "eureka-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package org.bouncycastle:bcprov-jdk18on, fixed in 1.85); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-89407
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.fasterxml.jackson.core:jackson-core, fixed in 2.18.11, 2.21.7, 2.22.3); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-89425
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.fasterxml.jackson.core:jackson-core, fixed in 2.21.7, 2.22.3, 2.18.11); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-91776
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.fasterxml.jackson.core:jackson-databind, fixed in 2.18.11, 2.21.7, 2.22.3); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-91777
+    paths:
+      - "consumer-verification/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.fasterxml.jackson.core:jackson-databind, fixed in 2.21.7, 2.18.11, 2.22.3); production control plane runs Spring Boot 3.5.16."

@@ -50,10 +50,21 @@ Brain Service binds to loopback (`127.0.0.1:8084`) by default. If a deployment c
 - Health/log URLs are constrained to the registered service endpoint but still require trusted consumer-key distribution and network egress controls.
 - Actuator bearer tokens are shared credentials; use HTTPS or a trusted private network. Health endpoints intentionally remain public and report status only.
 - Latest observability snapshots and some detection/deduplication coordination remain in-memory and process-local; historical metrics (7 days) and operator action history (90 days) persist in PostgreSQL.
-- No external penetration test or third-party security audit has been performed, and automated dependency CVE scanning should be run in CI before production release.
+- No external penetration test or third-party security audit has been performed. CI runs Gitleaks secret scanning, `npm audit --omit=dev`, and Trivy (`vuln,misconfig`) scans via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- Control-plane services (`brain-service`, `mcp-server`) are pinned to the final Spring Boot `3.5.16` and Spring AI `1.0.9` OSS releases with patched Tomcat (`10.1.59`), Jackson (`2.21.7`), PostgreSQL JDBC (`42.7.12`), and Guava (`33.7.2-android`); the 3 remaining upstream CVEs (`CVE-2026-47884`, `CVE-2026-47890` in `spring-webmvc` / unused `XsltView`, and `CVE-2026-35568` in `mcp-core`) require migrating to Spring Boot 4 / Spring Framework 7 / MCP SDK 1.0 and are scoped in [`.trivyignore.yaml`](.trivyignore.yaml) alongside the Spring Boot `3.3.4` compatibility baseline modules.
 
 ## Security guardrails summary
 
 - **Authentication & key separation:** Consumer (`X-PulseOps-Key`), operator (`X-PulseOps-Operator-Key`), and Actuator (`Authorization: Bearer`) credentials are separate and fail closed when blank.
 - **Registry & SSRF protections:** Health/logs URLs must match the registered host/port origin; log proxying uses bounded timeouts/size without redirects; webhook restarts require HTTPS and an explicit host allowlist.
 - **Remediation safety:** `PULSEOPS_REMEDIATION_DRY_RUN=true` and an empty service allowlist are enforced by default. `LOCAL_JVM` restarts and unsandboxed source patching/test execution (`DISABLED_UNSANDBOXED_EXECUTION`) remain disabled fail-closed even if `dry-run=false`.
+- **Container & CI checks:** All service Dockerfiles run as non-root (`pulseops`), `pulseops-dashboard` has 0 production `npm audit` vulnerabilities, and CI fails on any leaked secret, Dockerfile misconfiguration, or unreviewed `HIGH`/`CRITICAL` CVE.
+
+## Production deployment hardening
+
+Before exposing PulseOps beyond loopback development:
+
+1. **TLS termination & reverse proxy:** Keep `PULSEOPS_BIND_HOST=127.0.0.1` and terminate HTTPS at a trusted reverse proxy (Nginx, Caddy, Traefik, or cloud ALB). Set `PULSEOPS_SESSION_COOKIE_SECURE=true` and `SERVER_FORWARD_HEADERS_STRATEGY=framework` on Brain Service so session cookies require HTTPS and OAuth2/OIDC callbacks generate `https://` redirect URIs.
+2. **Production OIDC / Keycloak:** Replace Keycloak `start-dev` in [`docker-compose.yml`](docker-compose.yml) with `start` behind TLS (`KC_HOSTNAME=https://<idp-domain>`), enforce MFA/strong passwords, configure exact HTTPS callback URI `https://<pulseops-domain>/login/oauth2/code/pulseops`, and disable or restrict fallback shared operator keys where named attribution is required.
+3. **Network & egress firewall:** Restrict inbound ports (`5433`, `8084`, `8085`, `8086`, `8761`) to trusted subnets only. Apply outbound egress rules on Brain Service and MCP Server hosts to block cloud metadata endpoints (`169.254.169.254/32`) and unrelated internal CIDR ranges.
+4. **Secret rotation & remediation policy:** Inject all database, OIDC, AI, and API credentials via a secret manager (`0600` if file-backed), rotate development keys before launch, and keep `PULSEOPS_REMEDIATION_DRY_RUN=true` until target services are explicitly tested and listed in `PULSEOPS_REMEDIATION_ALLOWED_SERVICES`.

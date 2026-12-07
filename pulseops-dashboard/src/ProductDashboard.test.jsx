@@ -363,7 +363,7 @@ describe('PulseOps dashboard + login', () => {
     await screen.findByRole('heading', { name: 'Chaos testing' });
     expect(screen.queryByRole('button', { name: /clear resolved/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /save ai settings/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /approve & execute/i })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /approve & execute/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: /inject latency/i })).toBeDisabled();
   });
 
