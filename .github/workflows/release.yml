@@ -45,7 +45,7 @@ jobs:
   publish-maven-central:
     name: Publish to Maven Central
     needs: verify
-    if: github.event_name == 'push' || inputs.target == 'maven-central' || inputs.target == 'both'
+    if: (github.event_name == 'push' && github.ref_name != 'v1.0.0') || inputs.target == 'maven-central' || inputs.target == 'both'
     runs-on: ubuntu-latest
     environment: release
     steps:
