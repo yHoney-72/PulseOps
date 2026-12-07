@@ -1,0 +1,105 @@
+services:
+  eureka-server:
+    image: pulseops-eureka:1.0
+    container_name: pulseops-eureka
+    ports:
+      - "8761:8761"
+    environment:
+      EUREKA_SERVER_ADDRESS: 0.0.0.0
+      EUREKA_SECURITY_ENABLED: "true"
+      EUREKA_USERNAME: pulseops-eureka
+    secrets:
+      - source: pulseops_eureka_password
+        target: eureka.password
+    restart: unless-stopped
+    networks:
+      - eureka-net
+      - eureka-host-net
+
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: pulseops-zipkin
+    ports:
+      - "127.0.0.1:9411:9411"
+    restart: unless-stopped
+    networks:
+      - pulseops-net
+
+  prometheus:
+    image: prom/prometheus
+    container_name: pulseops-prometheus
+    group_add:
+      - "${PULSEOPS_SECRETS_GID:-1000}"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    ports:
+      - "127.0.0.1:9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml:ro
+      - ./infra/prometheus/targets:/etc/prometheus/targets:ro
+      - prometheus-data:/prometheus
+    secrets:
+      - pulseops_metrics_token
+      - source: pulseops_eureka_password
+        target: pulseops_eureka_password
+    restart: unless-stopped
+    networks:
+      - pulseops-net
+      - eureka-net
+
+  grafana:
+    image: grafana/grafana
+    container_name: pulseops-grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infra/grafana/provisioning/datasources/prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+    restart: unless-stopped
+    networks:
+      - pulseops-net
+    depends_on:
+      - prometheus
+
+  alertmanager:
+    image: prom/alertmanager
+    container_name: pulseops-alertmanager
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:9094:9093"
+    volumes:
+      - ./infra/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    secrets:
+      - pulseops_metrics_token
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+    restart: unless-stopped
+    networks:
+      - pulseops-net
+
+networks:
+  pulseops-net:
+    name: pulseops-net
+  eureka-net:
+    name: pulseops-eureka-net
+    internal: true
+  eureka-host-net:
+    name: pulseops-eureka-host-net
+    driver: bridge
+
+secrets:
+  pulseops_eureka_password:
+    file: ${PULSEOPS_EUREKA_PASSWORD_FILE:?PULSEOPS_EUREKA_PASSWORD_FILE must point to a readable password file}
+  pulseops_metrics_token:
+    file: ${PULSEOPS_METRICS_TOKEN_FILE:?PULSEOPS_METRICS_TOKEN_FILE must point to a readable bearer-token file}
+
+volumes:
+  prometheus-data:
+  grafana-data:

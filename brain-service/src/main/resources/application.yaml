@@ -1,0 +1,103 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: brain-service
+  task:
+    scheduling:
+      pool:
+        size: 2
+  datasource:
+    url: ${PULSEOPS_DB_URL:jdbc:postgresql://localhost:5433/${PULSEOPS_DB_NAME:pulseops_brain}}
+    username: ${PULSEOPS_DB_USERNAME:pulseops}
+    password: ${PULSEOPS_DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+server:
+  port: 8084
+  address: ${PULSEOPS_SERVER_ADDRESS:127.0.0.1}
+  servlet:
+    session:
+      timeout: ${PULSEOPS_OPERATOR_SESSION_TIMEOUT:8h}
+      cookie:
+        name: PULSEOPS_SESSION
+        path: /
+        http-only: true
+        same-site: strict
+        secure: ${PULSEOPS_SESSION_COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  info:
+    env:
+        enabled: true
+  endpoint:
+    health:
+      show-details: never
+
+info:
+  app:
+    name: PulseOps Brain Service
+    description: AI-powered incident diagnosis
+pulseops:
+  ui:
+    open-browser: ${PULSEOPS_UI_OPEN_BROWSER:true}
+  security:
+    api-key: ${PULSEOPS_API_KEY:}
+    operator-api-key: ${PULSEOPS_OPERATOR_API_KEY:}
+    actuator-token: ${PULSEOPS_METRICS_TOKEN:}
+    oidc:
+      enabled: ${PULSEOPS_OIDC_ENABLED:false}
+      issuer-uri: ${PULSEOPS_OIDC_ISSUER_URI:}
+      client-id: ${PULSEOPS_OIDC_CLIENT_ID:}
+      client-secret: ${PULSEOPS_OIDC_CLIENT_SECRET:}
+      role-claim: ${PULSEOPS_OIDC_ROLE_CLAIM:groups}
+      admin-groups: ${PULSEOPS_OIDC_ADMIN_GROUPS:ADMIN}
+      operator-groups: ${PULSEOPS_OIDC_OPERATOR_GROUPS:OPERATOR}
+      viewer-groups: ${PULSEOPS_OIDC_VIEWER_GROUPS:VIEWER}
+  ai:
+    enabled: ${PULSEOPS_AI_ENABLED:false}
+    provider: ${PULSEOPS_AI_PROVIDER:google-gemini}
+    base-url: ${PULSEOPS_AI_BASE_URL:}
+    api-key: ${PULSEOPS_AI_API_KEY:${GEMINI_API_KEY:}}
+    model: ${PULSEOPS_AI_MODEL:gemini-3.5-flash-lite}
+    temperature: ${PULSEOPS_AI_TEMPERATURE:0.0}
+    connect-timeout: ${PULSEOPS_AI_CONNECT_TIMEOUT:10s}
+    response-timeout: ${PULSEOPS_AI_RESPONSE_TIMEOUT:90s}
+  mcp:
+    enabled: ${PULSEOPS_MCP_ENABLED:false}
+    url: ${PULSEOPS_MCP_URL:http://localhost:8085}
+    timeout: ${PULSEOPS_MCP_TIMEOUT:10s}
+  polling:
+    enabled: ${PULSEOPS_POLLING_ENABLED:true}
+    interval-ms: ${PULSEOPS_POLLING_INTERVAL_MS:10000}
+  registry:
+    instance-timeout-ms: ${PULSEOPS_INSTANCE_TIMEOUT_MS:30000}
+    eureka-url: ${PULSEOPS_EUREKA_URL:}
+  remediation:
+    dry-run: ${PULSEOPS_REMEDIATION_DRY_RUN:true}
+    allowed-services: ${PULSEOPS_REMEDIATION_ALLOWED_SERVICES:}
+    allowed-webhook-hosts: ${PULSEOPS_REMEDIATION_ALLOWED_WEBHOOK_HOSTS:}
+  recovery:
+    max-attempts: 6
+    cooldown-ms: 3000
+  incident:
+    health-failure-threshold: ${PULSEOPS_INCIDENT_HEALTH_FAILURE_THRESHOLD:2}
+    critical-services: ${PULSEOPS_INCIDENT_CRITICAL_SERVICES:}
+    watchdog:
+      timeout-ms: 90000
+      interval-ms: 5000
+logging:
+  level:
+    io.modelcontextprotocol: WARN

@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: mcp-server
+  ai:
+    mcp:
+      server:
+        name: pulseops-mcp-server
+        version: 1.0.0
+        type: SYNC
+
+server:
+  port: 8085
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+pulseops:
+  workspace-root: ${PULSEOPS_WORKSPACE_ROOT:..}
+  security:
+    operator-api-key: ${PULSEOPS_OPERATOR_API_KEY:}
+    actuator-token: ${PULSEOPS_METRICS_TOKEN:}
+  eureka:
+    security:
+      username: ${EUREKA_USERNAME:pulseops-eureka}
+      password: ${EUREKA_PASSWORD:}
+  services:
+    eureka-server: ${EUREKA_SERVICE_URL:http://localhost:8761}
+    api-gateway: ${API_GATEWAY_URL:http://localhost:8080}
+    order-service: ${ORDER_SERVICE_URL:http://localhost:8082}
+    payment-service: ${PAYMENT_SERVICE_URL:http://localhost:8081}
+    brain-service: ${BRAIN_SERVICE_URL:http://localhost:8084}
+
+  metrics:
+    allowed:
+      - jvm.memory.used
+      - jvm.threads.live
+      - system.cpu.usage
+      - process.uptime
+      - disk.free
+  containers:
+    eureka-server: ${EUREKA_CONTAINER_NAME:pulseops-eureka}
+    api-gateway: ${API_GATEWAY_CONTAINER_NAME:pulseops-api-gateway}
+    order-service: ${ORDER_CONTAINER_NAME:pulseops-order}
+    payment-service: ${PAYMENT_CONTAINER_NAME:pulseops-payment}
+    brain-service: ${BRAIN_CONTAINER_NAME:pulseops-brain}
+  logs:
+    enabled: ${PULSEOPS_LOGS_ENABLED:true}
+    default-lines: ${PULSEOPS_LOG_DEFAULT_LINES:50}
+    max-lines: ${PULSEOPS_LOG_MAX_LINES:200}
+    timeout: ${PULSEOPS_LOG_TIMEOUT:5s}
+  restart:
+    enabled: ${PULSEOPS_RESTART_ENABLED:true}
+    dry-run: ${PULSEOPS_RESTART_DRY_RUN:true}
+    timeout: ${PULSEOPS_RESTART_TIMEOUT:15s}
+    # Live restart requires an approved service and an exact match to its configured container above.
+    allowed-services:
+      - eureka-server
+      - payment-service

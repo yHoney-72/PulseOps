@@ -1,0 +1,34 @@
+spring:
+  config:
+    import: optional:file:.env[.properties],optional:file:consumer-verification/.env[.properties]
+  application:
+    name: independent-orders-consumer
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8089}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: never
+
+pulseops:
+  enabled: true
+  server-url: ${PULSEOPS_SERVER_URL:}
+  security:
+    api-key: ${PULSEOPS_API_KEY:}
+    actuator-token: ${PULSEOPS_METRICS_TOKEN:}
+  runtime-type: ${PULSEOPS_RUNTIME_TYPE:}
+  registration:
+    host-ip: ${PULSEOPS_HOST_IP:}
+    heartbeat-interval-ms: ${PULSEOPS_HEARTBEAT_INTERVAL_MS:15000}
+  observability:
+    enabled: true
+    collection-interval-ms: ${PULSEOPS_OBSERVABILITY_INTERVAL_MS:15000}
+  quickstart:
+    enabled: false

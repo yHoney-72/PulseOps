@@ -1,0 +1,87 @@
+{
+  "properties": [
+    {
+      "name": "pulseops.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Enables PulseOps starter beans and endpoints. Set to false to leave the host application without PulseOps integration."
+    },
+    {
+      "name": "pulseops.server-url",
+      "type": "java.lang.String",
+      "defaultValue": "http://127.0.0.1:8084",
+      "description": "HTTP(S) base URL of the PulseOps Brain Service."
+    },
+    {
+      "name": "pulseops.runtime-type",
+      "type": "java.lang.String",
+      "description": "Optional runtime override: LOCAL_JVM, DOCKER, KUBERNETES, or SYSTEMD."
+    },
+    {
+      "name": "pulseops.container-name",
+      "type": "java.lang.String",
+      "description": "Optional container or deployment name reported during registration."
+    },
+    {
+      "name": "pulseops.restart-command",
+      "type": "java.lang.String",
+      "description": "Optional restart command reported to Brain Service; configure only for a trusted control plane."
+    },
+    {
+      "name": "pulseops.restart-webhook-url",
+      "type": "java.lang.String",
+      "description": "Optional restart webhook URL reported to Brain Service; configure only for a trusted control plane."
+    },
+    {
+      "name": "pulseops.log-buffer-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 200,
+      "description": "Maximum number of recent log lines buffered in memory; must be at least 1."
+    },
+    {
+      "name": "pulseops.security.api-key",
+      "type": "java.lang.String",
+      "defaultValue": "",
+      "description": "Shared service-to-control-plane key; blank by default so unconfigured services fail closed without sending a shared dev key."
+    },
+    {
+      "name": "pulseops.security.operator-api-key",
+      "type": "java.lang.String",
+      "description": "Shared operator key required by service-side chaos and healing actions; blank disables those actions."
+    },
+    {
+      "name": "pulseops.security.actuator-token",
+      "type": "java.lang.String",
+      "description": "Bearer token required for non-health Actuator endpoints; blank denies access."
+    },
+    {
+      "name": "pulseops.registration.host-ip",
+      "type": "java.lang.String",
+      "description": "Optional host IP advertised to Brain Service; when blank, the starter selects a runtime-based default."
+    },
+    {
+      "name": "pulseops.registration.heartbeat-interval-ms",
+      "type": "java.lang.Long",
+      "defaultValue": 15000,
+      "description": "Interval in milliseconds between registration requests, which refresh the service heartbeat; must be at least 1000."
+    },
+    {
+      "name": "pulseops.observability.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Enables scheduled runtime and HTTP metrics collection and authenticated PulseOps metrics endpoint."
+    },
+    {
+      "name": "pulseops.observability.collection-interval-ms",
+      "type": "java.lang.Long",
+      "defaultValue": 15000,
+      "description": "Interval in milliseconds between observability snapshots sent to Brain Service; must be at least 1000."
+    },
+    {
+      "name": "pulseops.quickstart.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Writes or refreshes the generated PULSEOPS_QUICKSTART.md file when it is safe to do so."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+# Secrets and local environment files
+.env
+*.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+
+# Build outputs and dependencies
+target/
+node_modules/
+dist/
+dist-ssr/
+*.log
+*.tar.gz
+
+# IDE and OS files
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# Internal agent/tooling artifacts and planning docs (not part of product release)
+skills/
+.github/modernize/
+PRODUCTIZATION_ARCHITECTURE.md
+PRODUCTIZATION_AUDIT.md
+PRODUCTIZATION_TRACKER.md
+PULSEOPS_UX_REDESIGN_BLUEPRINT.md
+
+# Runtime-generated service quickstarts (keep starter template under src/main/resources/META-INF/)
+/PULSEOPS_QUICKSTART.md
+/*/PULSEOPS_QUICKSTART.md

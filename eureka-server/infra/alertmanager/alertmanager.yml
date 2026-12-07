@@ -1,0 +1,18 @@
+route:
+  receiver: pulseops-default
+  group_by:
+    - alertname
+    - job
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 4h
+
+receivers:
+  - name: pulseops-default
+    webhook_configs:
+      - url: "http://host.docker.internal:8084/api/v1/observability/alerts"
+        send_resolved: true
+        http_config:
+          authorization:
+            type: Bearer
+            credentials_file: /run/secrets/pulseops_metrics_token

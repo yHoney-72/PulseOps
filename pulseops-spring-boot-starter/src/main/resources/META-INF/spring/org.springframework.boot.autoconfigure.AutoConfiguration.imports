@@ -1,0 +1,2 @@
+com.pulseops.starter.config.PulseOpsAutoConfiguration
+com.pulseops.starter.security.PulseOpsActuatorSecurityAutoConfiguration

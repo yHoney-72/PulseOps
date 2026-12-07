@@ -1,0 +1,34 @@
+server:
+  port: 8761
+  address: ${EUREKA_SERVER_ADDRESS:127.0.0.1}
+
+spring:
+  application:
+    name: eureka-server
+  config:
+    import: optional:configtree:/run/secrets/
+
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+
+pulseops:
+  eureka:
+    security:
+      enabled: ${EUREKA_SECURITY_ENABLED:false}
+      username: ${EUREKA_USERNAME:pulseops-eureka}
+      password: ${EUREKA_PASSWORD:${eureka.password:}}
+
+management:
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never

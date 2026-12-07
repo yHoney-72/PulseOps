@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="380"
+     height="380"
+     viewBox="0 0 380 380"
+     role="img"
+     aria-labelledby="logo-title">
+  <title id="logo-title">PulseOps Logo</title>
+
+  <circle
+    cx="190"
+    cy="165"
+    r="125"
+    fill="none"
+    stroke="#6C63FF"
+    stroke-width="1"
+    stroke-dasharray="3 6"
+    opacity="0.45"
+  />
+
+  <circle
+    cx="286"
+    cy="85"
+    r="6"
+    fill="#14B8A6"
+  />
+
+  <g
+    fill="none"
+    stroke="#14B8A6"
+    stroke-width="40"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    transform="translate(1 16)">
+    <path d="M142 110 H205 A55 55 0 0 1 205 220 H142" />
+    <path d="M142 110 V270" />
+  </g>
+
+  <g
+    fill="none"
+    stroke="#4F46E5"
+    stroke-width="40"
+    stroke-linecap="round"
+    stroke-linejoin="round">
+    <path d="M142 110 H205 A55 55 0 0 1 205 220 H142" />
+    <path d="M142 110 V270" />
+  </g>
+
+  <path
+    d="M162 130 H205 A35 35 0 0 1 205 200 H162"
+    fill="none"
+    stroke="#C7C4FF"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+
+  <circle
+    cx="127"
+    cy="322"
+    r="14"
+    fill="#F59E0B"
+  />
+</svg>
