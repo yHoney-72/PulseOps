@@ -9,12 +9,8 @@ import com.pulseops.starter.annotation.EnablePulseOps;
 import com.pulseops.starter.chaos.PulseOpsChaosService;
 import com.pulseops.starter.config.PulseOpsAutoConfiguration;
 import com.pulseops.starter.healing.PulseOpsLiveHealingService;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -125,28 +121,18 @@ class PulseOpsStarterVerificationTest {
                 restTemplate.postForEntity("/pulseops/heal", throttleRequest, Map.class);
         assertEquals(HttpStatus.OK, throttle.getStatusCode());
         assertEquals(1, ((Number) throttle.getBody().get("maxConcurrentRequests")).intValue());
-        assertEquals(1, healingService.getThrottleSemaphore().availablePermits());
-
-        ExecutorService executor = Executors.newFixedThreadPool(8);
+        var throttleSemaphore = healingService.getThrottleSemaphore();
+        assertEquals(1, throttleSemaphore.availablePermits());
+        assertTrue(throttleSemaphore.tryAcquire());
         try {
-            List<CompletableFuture<ResponseEntity<String>>> requests = new ArrayList<>();
-            for (int i = 0; i < 8; i++) {
-                requests.add(CompletableFuture.supplyAsync(
-                        () -> restTemplate.getForEntity("/throttle-probe", String.class),
-                        executor));
-            }
-            boolean throttled = false;
-            for (CompletableFuture<ResponseEntity<String>> request : requests) {
-                ResponseEntity<String> response = request.get();
-                if (response.getStatusCode().value() == 429) {
-                    throttled = true;
-                    break;
-                }
-            }
-            assertTrue(throttled, "Traffic throttle should reject concurrent probe requests");
+            ResponseEntity<String> throttledResponse =
+                    restTemplate.getForEntity("/throttle-probe", String.class);
+            assertEquals(429, throttledResponse.getStatusCode().value(),
+                    "Traffic throttle should reject requests when permits are exhausted");
         } finally {
-            executor.shutdownNow();
+            throttleSemaphore.release();
         }
+        assertEquals(1, throttleSemaphore.availablePermits());
 
         HttpEntity<Map<String, Object>> resetRequest =
                 operatorRequest(Map.of("action", "RESET"));
