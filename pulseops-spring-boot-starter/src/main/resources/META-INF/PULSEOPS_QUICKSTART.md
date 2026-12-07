@@ -101,7 +101,21 @@ For a locally built starter, run `mvn clean install` from `pulseops-spring-boot-
 
 ## 3. Start the local control plane
 
-The provided `brain-service/compose.yaml` starts PostgreSQL only:
+Clone the PulseOps repository if you need the Dashboard, Brain Service, MCP Server, or full source code: **https://github.com/yHoney-72/PulseOps**
+
+**Option A (One-command Docker Compose from repo root):**
+
+```sh
+git clone https://github.com/yHoney-72/PulseOps.git
+cd PulseOps
+cp .env.example .env
+# Set your own PULSEOPS_DB_PASSWORD, KEYCLOAK_ADMIN_PASSWORD, PULSEOPS_API_KEY, and PULSEOPS_OPERATOR_API_KEY in .env
+docker compose up -d --build
+```
+
+This starts PostgreSQL (`5433`), Keycloak (`8086`), MCP Server (`8085`), and Brain Service + Dashboard (`8084`). If your Spring Boot service runs directly on the host machine while Brain Service runs in Docker, set `PULSEOPS_HOST_IP=host.docker.internal` on your service so Brain Service can reach `/actuator/health`.
+
+**Option B (PostgreSQL container + local Maven Brain Service):**
 
 ```sh
 cd brain-service

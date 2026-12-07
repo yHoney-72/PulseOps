@@ -70,7 +70,28 @@ projects, the `1.0.0` artifact is also published to GitHub Packages at
 `https://maven.pkg.github.com/yHoney-72/PulseOps` (see
 [Starter Maven consumption](pulseops-spring-boot-starter/README.md#maven-dependency-consumption)).
 
-### Start Brain Service and PostgreSQL
+### Start the Control Plane (Dashboard, Brain Service, PostgreSQL, Keycloak, MCP Server)
+
+#### Option 1: One-command Docker Compose (recommended)
+
+From the repository root, create your own `.env` from [`.env.example`](.env.example) with **your own** unique database password, Keycloak admin password, and API keys (never commit `.env`):
+
+```sh
+cp .env.example .env
+chmod 600 .env
+# Edit .env and set PULSEOPS_DB_PASSWORD, KEYCLOAK_ADMIN_PASSWORD, PULSEOPS_API_KEY, PULSEOPS_OPERATOR_API_KEY
+docker compose up -d --build
+```
+
+This single command starts:
+- **Brain Service + Dashboard UI**: `http://127.0.0.1:8084`
+- **MCP Server**: `http://127.0.0.1:8085`
+- **PostgreSQL**: `127.0.0.1:5433` (persistent volume `pulseops-postgres-data`)
+- **Keycloak (OIDC)**: `http://127.0.0.1:8086` (persistent volume `keycloak-data`)
+
+> **Tip for host-run Spring Boot apps:** When Brain Service runs inside Docker and your Spring Boot app runs directly on your host machine, set `PULSEOPS_HOST_IP=host.docker.internal` (or `pulseops.registration.host-ip: host.docker.internal`) in your app so containerized Brain Service can probe your app's `/actuator/health` endpoint.
+
+#### Option 2: Run Brain Service locally with Maven
 
 Use a private, generated local password and distinct random consumer/operator keys. Keep
 these values in your shell or a secret manager; do not commit them. In terminal 1, set
@@ -88,11 +109,11 @@ PULSEOPS_OPERATOR_API_KEY="$PULSEOPS_OPERATOR_API_KEY" \
 ./mvnw spring-boot:run
 ```
 
-The Compose file starts PostgreSQL only. Its named data volume is persistent; do not
-remove it unless you intentionally want to delete that database. Brain Service binds to
-`127.0.0.1:8084` by default, serves the dashboard and API from the same origin, and uses
-the PostgreSQL password above. If a port is already in use, identify its owner instead
-of stopping an unknown service.
+`brain-service/compose.yaml` starts PostgreSQL (and optional Keycloak) only. Its named data
+volume is persistent; do not remove it unless you intentionally want to delete that database.
+Brain Service binds to `127.0.0.1:8084` by default, serves the dashboard and API from the
+same origin, and uses the PostgreSQL password above. If a port is already in use, identify
+its owner instead of stopping an unknown service.
 
 The optional Eureka/monitoring stack is in `eureka-server/docker-compose.yml`. Start it
 from `eureka-server/` after configuring its required environment and secret files with

@@ -1,0 +1,108 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${PULSEOPS_DB_NAME:-pulseops_brain}
+      POSTGRES_USER: ${PULSEOPS_DB_USERNAME:-pulseops}
+      POSTGRES_PASSWORD: ${PULSEOPS_DB_PASSWORD:?Set PULSEOPS_DB_PASSWORD in .env before starting}
+    ports:
+      - "${PULSEOPS_BIND_HOST:-127.0.0.1}:5433:5432"
+    volumes:
+      - pulseops-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.2
+    command: ["start-dev", "--http-port=8086"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env before starting}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME:-http://localhost:8086}
+    ports:
+      - "${PULSEOPS_BIND_HOST:-127.0.0.1}:8086:8086"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+    restart: unless-stopped
+
+  mcp-server:
+    build:
+      context: ./mcp-server
+      dockerfile: Dockerfile
+    environment:
+      PULSEOPS_OPERATOR_API_KEY: ${PULSEOPS_OPERATOR_API_KEY:?Set PULSEOPS_OPERATOR_API_KEY in .env before starting}
+      PULSEOPS_METRICS_TOKEN: ${PULSEOPS_METRICS_TOKEN:-}
+      BRAIN_SERVICE_URL: http://brain-service:8084
+      EUREKA_SERVICE_URL: ${EUREKA_SERVICE_URL:-http://host.docker.internal:8761}
+      API_GATEWAY_URL: ${API_GATEWAY_URL:-http://host.docker.internal:8080}
+      ORDER_SERVICE_URL: ${ORDER_SERVICE_URL:-http://host.docker.internal:8082}
+      PAYMENT_SERVICE_URL: ${PAYMENT_SERVICE_URL:-http://host.docker.internal:8081}
+      PULSEOPS_RESTART_DRY_RUN: ${PULSEOPS_RESTART_DRY_RUN:-true}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${PULSEOPS_BIND_HOST:-127.0.0.1}:8085:8085"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8085/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  brain-service:
+    build:
+      context: .
+      dockerfile: brain-service/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mcp-server:
+        condition: service_started
+    environment:
+      PULSEOPS_SERVER_ADDRESS: 0.0.0.0
+      PULSEOPS_UI_OPEN_BROWSER: "false"
+      PULSEOPS_DB_URL: jdbc:postgresql://postgres:5432/${PULSEOPS_DB_NAME:-pulseops_brain}
+      PULSEOPS_DB_NAME: ${PULSEOPS_DB_NAME:-pulseops_brain}
+      PULSEOPS_DB_USERNAME: ${PULSEOPS_DB_USERNAME:-pulseops}
+      PULSEOPS_DB_PASSWORD: ${PULSEOPS_DB_PASSWORD:?Set PULSEOPS_DB_PASSWORD in .env before starting}
+      PULSEOPS_API_KEY: ${PULSEOPS_API_KEY:?Set PULSEOPS_API_KEY in .env before starting}
+      PULSEOPS_OPERATOR_API_KEY: ${PULSEOPS_OPERATOR_API_KEY:?Set PULSEOPS_OPERATOR_API_KEY in .env before starting}
+      PULSEOPS_METRICS_TOKEN: ${PULSEOPS_METRICS_TOKEN:-}
+      PULSEOPS_MCP_ENABLED: ${PULSEOPS_MCP_ENABLED:-true}
+      PULSEOPS_MCP_URL: http://mcp-server:8085
+      PULSEOPS_OIDC_ENABLED: ${PULSEOPS_OIDC_ENABLED:-false}
+      PULSEOPS_OIDC_ISSUER_URI: ${PULSEOPS_OIDC_ISSUER_URI:-}
+      PULSEOPS_OIDC_CLIENT_ID: ${PULSEOPS_OIDC_CLIENT_ID:-}
+      PULSEOPS_OIDC_CLIENT_SECRET: ${PULSEOPS_OIDC_CLIENT_SECRET:-}
+      PULSEOPS_OIDC_ROLE_CLAIM: ${PULSEOPS_OIDC_ROLE_CLAIM:-groups}
+      PULSEOPS_OIDC_ADMIN_GROUPS: ${PULSEOPS_OIDC_ADMIN_GROUPS:-ADMIN}
+      PULSEOPS_OIDC_OPERATOR_GROUPS: ${PULSEOPS_OIDC_OPERATOR_GROUPS:-OPERATOR}
+      PULSEOPS_OIDC_VIEWER_GROUPS: ${PULSEOPS_OIDC_VIEWER_GROUPS:-VIEWER}
+      PULSEOPS_AI_ENABLED: ${PULSEOPS_AI_ENABLED:-false}
+      PULSEOPS_AI_PROVIDER: ${PULSEOPS_AI_PROVIDER:-google-gemini}
+      PULSEOPS_AI_BASE_URL: ${PULSEOPS_AI_BASE_URL:-}
+      PULSEOPS_AI_API_KEY: ${PULSEOPS_AI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PULSEOPS_AI_MODEL: ${PULSEOPS_AI_MODEL:-gemini-3.5-flash-lite}
+      PULSEOPS_REMEDIATION_DRY_RUN: ${PULSEOPS_REMEDIATION_DRY_RUN:-true}
+      PULSEOPS_REMEDIATION_ALLOWED_SERVICES: ${PULSEOPS_REMEDIATION_ALLOWED_SERVICES:-}
+      PULSEOPS_SESSION_COOKIE_SECURE: ${PULSEOPS_SESSION_COOKIE_SECURE:-false}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${PULSEOPS_BIND_HOST:-127.0.0.1}:8084:8084"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+volumes:
+  pulseops-postgres-data:
+  keycloak-data:

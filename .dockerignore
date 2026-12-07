@@ -1,0 +1,31 @@
+.git
+.github
+skills
+.idea
+.vscode
+.DS_Store
+
+# Secrets and local configuration
+.env
+*.env
+.env.*
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+
+# Build outputs and local dependencies
+**/target
+**/node_modules
+**/dist
+**/dist-ssr
+*.log
+*.tar.gz
+
+# Internal docs and quickstarts
+PRODUCTIZATION_ARCHITECTURE.md
+PRODUCTIZATION_AUDIT.md
+PRODUCTIZATION_TRACKER.md
+PULSEOPS_UX_REDESIGN_BLUEPRINT.md
+PULSEOPS_QUICKSTART.md
