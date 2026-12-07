@@ -6,8 +6,8 @@ runtime metrics. Brain Service polls health, records incidents and evidence, and
 an operator dashboard. Optional diagnosis can use a provider configured by the operator.
 Remediation is policy-gated and is not required for monitoring.
 
-This is a pre-release development build, not a production-certified SRE platform or a
-remotely published Maven release. The dashboard uses OIDC sessions with VIEWER,
+This is a pre-release development build, not a production-certified SRE platform.
+The dashboard uses OIDC sessions with VIEWER,
 OPERATOR, and ADMIN roles. Historical metrics (7 days) and operator action history (90 days)
 are persisted in PostgreSQL. End-to-end verification covers Keycloak OIDC login/logout,
 AI diagnosis (`hasCodeFix=true` diff preview and Co-Pilot approval in `DRY_RUN` mode),
@@ -33,11 +33,19 @@ from each monitored application's database. Eureka, API Gateway, Order Service,
 Payment Service, and MCP Server are optional supporting/sample modules; Eureka is not
 required for Starter registration.
 
+## Compatibility & Supported Stack
+
+| Component | Supported / Verified | Notes |
+|---|---|---|
+| **Starter & Services Language** | **Java 17+** (17 verified; 21+ bytecode compatible) | **Java 8 and 11 are not supported.** |
+| **Spring Boot (Starter & Consumer)** | **3.3.4** (verified); **3.0.x – 3.5.x** expected | Servlet/MVC + Logback (`jakarta.*`). **Spring Boot 2.x, Spring Boot 4.0+, and reactive-only / WebFlux apps are not supported.** |
+| **Dashboard (`pulseops-dashboard`)** | **Node.js 20.19+** | React + Vite frontend served by Brain Service. |
+
 ## Quick start (local development)
 
 ### Prerequisites
 
-- Java 17.
+- Java 17 (or newer LTS such as Java 21).
 - Maven installed (`3.8.7` was used for this workspace verification).
 - Docker Engine and Docker Compose for the PostgreSQL container.
 - A free loopback TCP port 5433 for PostgreSQL and 8084 for Brain Service.
@@ -45,7 +53,7 @@ required for Starter registration.
 No root Maven reactor exists. Build modules from their own directories. The Starter and
 independent consumer have no Maven wrapper.
 
-### Build and install the Starter locally
+### Build and install the Starter locally (or consume from GitHub Packages)
 
 From the workspace root:
 
@@ -57,9 +65,10 @@ mvn clean verify
 ```
 
 This installs `com.pulseops:pulseops-spring-boot-starter:1.0.0` in the local Maven
-repository and verifies the independent example against it. It does **not** publish the
-artifact; another machine needs access to an authorized Maven repository containing the
-artifact. No remote repository is configured in this workspace.
+repository (`~/.m2/repository`) and verifies the independent example against it. For external
+projects, the `1.0.0` artifact is also published to GitHub Packages at
+`https://maven.pkg.github.com/yHoney-72/PulseOps` (see
+[Starter Maven consumption](pulseops-spring-boot-starter/README.md#maven-dependency-consumption)).
 
 ### Start Brain Service and PostgreSQL
 

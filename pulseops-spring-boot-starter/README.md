@@ -1,6 +1,15 @@
 # PulseOps Spring Boot Starter
 
-The starter adds PulseOps registration and service-side observability to a Spring Boot **Servlet/MVC** application. It is built and tested with Java 17 and Spring Boot 3.3.4; compatibility with other Spring Boot versions and reactive-only applications has not yet been verified.
+The starter adds PulseOps registration and service-side observability to a Spring Boot **Servlet/MVC** application.
+
+## Compatibility
+
+| Component | Supported / Verified | Notes |
+|---|---|---|
+| **Language / JDK** | **Java 17+** (17 verified; 21+ bytecode compatible) | Compiled for Java 17 (`java.net.http.HttpClient`, `HexFormat`). **Java 8 and 11 are not supported.** |
+| **Spring Boot** | **3.3.4** (verified); **3.0.x – 3.5.x** expected | Uses Spring Boot 3 `AutoConfiguration.imports` and `jakarta.servlet.*`. Other 3.x minor versions are unverified. **Spring Boot 2.x (`javax.*`) and Spring Boot 4.0+ are not supported.** |
+| **Web Stack** | **Spring Web MVC (Servlet)** | Requires `jakarta.servlet.*` and `OncePerRequestFilter`. **Reactive-only / WebFlux applications are not supported.** |
+| **Logging** | **Logback** (Spring Boot default) | `PulseOpsLogBufferAppender` attaches to Logback (`ch.qos.logback.*`). Log4j2-only apps will skip in-memory log capture. |
 
 ## Enable PulseOps
 
@@ -130,17 +139,20 @@ snapshots (7 days) and operator action history (90 days) are persisted by Brain 
 
 ## Maven dependency consumption
 
-The starter coordinates are `com.pulseops:pulseops-spring-boot-starter:1.0.0`. Build and
-install that artifact into the local Maven repository from the workspace:
+The starter coordinates are `com.pulseops:pulseops-spring-boot-starter:1.0.0`.
 
-```sh
-cd pulseops-spring-boot-starter
-mvn clean install
-```
+### Option A: Consume from GitHub Packages
 
-Then add it to a Spring Boot 3.3.4, Java 17 Servlet/MVC application:
+Add the repository and dependency to your Spring Boot **3.x** (3.3.4 verified), **Java 17+** Servlet/MVC `pom.xml`:
 
 ```xml
+<repositories>
+    <repository>
+        <id>github</id>
+        <url>https://maven.pkg.github.com/yHoney-72/PulseOps</url>
+    </repository>
+</repositories>
+
 <dependency>
     <groupId>com.pulseops</groupId>
     <artifactId>pulseops-spring-boot-starter</artifactId>
@@ -148,20 +160,38 @@ Then add it to a Spring Boot 3.3.4, Java 17 Servlet/MVC application:
 </dependency>
 ```
 
-Maven resolves the installed artifact from `~/.m2/repository` by default. The starter
-inherits Spring Boot dependency versions from its 3.3.4 parent; its runtime dependency
+GitHub Packages requires authentication even for public repositories. Configure a GitHub Personal Access Token (`read:packages` scope) in `~/.m2/settings.xml`:
+
+```xml
+<settings>
+    <servers>
+        <server>
+            <id>github</id>
+            <username>YOUR_GITHUB_USERNAME</username>
+            <password>YOUR_GITHUB_READ_PACKAGES_TOKEN</password>
+        </server>
+    </servers>
+</settings>
+```
+
+### Option B: Build and install locally
+
+```sh
+cd pulseops-spring-boot-starter
+mvn clean install
+```
+
+Maven resolves the locally installed artifact from `~/.m2/repository` by default. The starter
+inherits Spring Boot dependency versions from its `3.3.4` parent; its runtime dependency
 graph includes Spring Boot Web MVC, Actuator, and auto-configuration. Test dependencies
 are not transitive, and the configuration processor is optional. The build also packages
 `-sources.jar` and `-javadoc.jar`.
 
-To publish to a remote Maven repository (such as GitHub Packages, Nexus, or Artifactory),
-update the `<scm>`/`<url>` metadata in `pom.xml` if needed, configure server credentials in
-`~/.m2/settings.xml`, and deploy with the `publish` profile:
+To publish a new version to GitHub Packages, configure a token with `write:packages` in
+`~/.m2/settings.xml` and run:
 
 ```sh
-mvn clean deploy -Ppublish \
-  -Dpulseops.repo.id=github \
-  -Dpulseops.repo.url=https://maven.pkg.github.com/yHoney-72/PulseOps
+mvn clean deploy -Ppublish
 ```
 
 ### Spring Security applications
