@@ -9,6 +9,7 @@ import com.pulseops.starter.diagnostics.PulseOpsExceptionTracker;
 import com.pulseops.starter.diagnostics.PulseOpsObservabilityCollector;
 import com.pulseops.starter.healing.PulseOpsLiveHealingService;
 import com.pulseops.starter.logging.PulseOpsLogBufferAppender;
+import com.pulseops.starter.security.PulseOpsEndpointSecurityFilter;
 import com.pulseops.starter.web.PulseOpsActuatorEndpoints;
 import com.pulseops.starter.web.PulseOpsMetricsEndpoint;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -73,16 +74,30 @@ public class PulseOpsAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean
+    @ConditionalOnMissingBean(name = "pulseOpsEndpointSecurityFilter")
+    public FilterRegistrationBean<PulseOpsEndpointSecurityFilter> pulseOpsEndpointSecurityFilter(
+            PulseOpsProperties properties) {
+        FilterRegistrationBean<PulseOpsEndpointSecurityFilter> registration =
+                new FilterRegistrationBean<>();
+        registration.setFilter(new PulseOpsEndpointSecurityFilter(properties));
+        registration.setName("pulseOpsEndpointSecurityFilter");
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 50);
+        registration.addUrlPatterns("/pulseops/*");
+        return registration;
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "pulseops.chaos", name = "enabled",
+            havingValue = "true", matchIfMissing = false)
+    @ConditionalOnMissingBean(name = "pulseOpsChaosFilter")
     public FilterRegistrationBean<PulseOpsChaosFilter> pulseOpsChaosFilter(
             PulseOpsChaosService chaosService,
             PulseOpsLiveHealingService healingService,
-            PulseOpsExceptionTracker exceptionTracker,
-            PulseOpsProperties properties) {
+            PulseOpsExceptionTracker exceptionTracker) {
         FilterRegistrationBean<PulseOpsChaosFilter> registration =
                 new FilterRegistrationBean<>();
         registration.setFilter(new PulseOpsChaosFilter(
-                chaosService, healingService, exceptionTracker, properties));
+                chaosService, healingService, exceptionTracker));
         registration.setName("pulseOpsChaosFilter");
         registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 100);
         registration.addUrlPatterns("/*");

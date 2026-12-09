@@ -4,6 +4,8 @@ import com.pulseops.brainservice.entity.IncidentEntity;
 import com.pulseops.brainservice.entity.RegisteredServiceEntity;
 import com.pulseops.brainservice.repository.IncidentRepository;
 import com.pulseops.brainservice.repository.RegisteredServiceRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -23,30 +25,57 @@ import java.util.concurrent.ConcurrentHashMap;
 public class CascadingFailureAnalyzer {
 
     private static final long WINDOW_MINUTES = 3;
+    private static final List<String> ACTIVE_STATUSES =
+            List.of("OPEN", "DIAGNOSING", "INVESTIGATING", "AWAITING_APPROVAL");
+
     private final IncidentRepository incidentRepository;
     private final RegisteredServiceRepository registeredServiceRepository;
     private final Map<String, Set<String>> dependencies = new ConcurrentHashMap<>();
 
     public CascadingFailureAnalyzer(IncidentRepository incidentRepository,
                                     RegisteredServiceRepository registeredServiceRepository) {
+        this(incidentRepository, registeredServiceRepository, "");
+    }
+
+    @Autowired
+    public CascadingFailureAnalyzer(
+            IncidentRepository incidentRepository,
+            RegisteredServiceRepository registeredServiceRepository,
+            @Value("${pulseops.cascade.dependencies:}") String configuredDependencies) {
         this.incidentRepository = incidentRepository;
         this.registeredServiceRepository = registeredServiceRepository;
-        addDependency("api-gateway", "order-service");
-        addDependency("api-gateway", "payment-service");
-        addDependency("order-service", "payment-service");
+        loadConfiguredDependencies(configuredDependencies);
+    }
+
+    private void loadConfiguredDependencies(String configuredDependencies) {
+        if (configuredDependencies == null || configuredDependencies.isBlank()) {
+            return;
+        }
+        for (String rawEdge : configuredDependencies.split(",")) {
+            String edge = rawEdge.trim();
+            if (edge.isEmpty()) {
+                continue;
+            }
+            int arrow = edge.indexOf("->");
+            if (arrow > 0 && arrow + 2 < edge.length()) {
+                addDependency(edge.substring(0, arrow).trim(), edge.substring(arrow + 2).trim());
+            }
+        }
     }
 
     public void inferDependencies(String sourceService, String logs) {
-        if (sourceService == null || logs == null) {
+        if (sourceService == null || sourceService.isBlank() || logs == null) {
             return;
         }
         String lowerLogs = logs.toLowerCase(Locale.ROOT);
-        if (!lowerLogs.contains("connection refused") && !lowerLogs.contains("read timed out")) {
+        if (!lowerLogs.contains("connection refused")
+                && !lowerLogs.contains("read timed out")
+                && !lowerLogs.contains("connect timed out")) {
             return;
         }
         for (RegisteredServiceEntity service : registeredServiceRepository.findAll()) {
             String target = service.getServiceName();
-            if (target != null && !target.equalsIgnoreCase(sourceService)
+            if (target != null && !target.isBlank() && !target.equalsIgnoreCase(sourceService)
                     && lowerLogs.contains(target.toLowerCase(Locale.ROOT))) {
                 addDependency(sourceService, target);
             }
@@ -54,19 +83,32 @@ public class CascadingFailureAnalyzer {
     }
 
     public void addDependency(String upstream, String downstream) {
-        if (upstream == null || downstream == null) {
+        if (upstream == null || upstream.isBlank()
+                || downstream == null || downstream.isBlank()
+                || upstream.equalsIgnoreCase(downstream)) {
             return;
         }
-        dependencies.computeIfAbsent(upstream, ignored -> ConcurrentHashMap.newKeySet()).add(downstream);
-        dependencies.computeIfAbsent(downstream, ignored -> ConcurrentHashMap.newKeySet()).add(upstream);
+        String from = normalize(upstream);
+        String to = normalize(downstream);
+        dependencies.computeIfAbsent(from, ignored -> ConcurrentHashMap.newKeySet()).add(to);
+    }
+
+    public Set<String> getDownstreamDependencies(String serviceName) {
+        if (serviceName == null || serviceName.isBlank()) {
+            return Collections.emptySet();
+        }
+        return Collections.unmodifiableSet(
+                dependencies.getOrDefault(normalize(serviceName), Collections.emptySet()));
     }
 
     public void analyzeNewIncident(String newServiceName, String incidentId) {
+        if (newServiceName == null || newServiceName.isBlank()) {
+            return;
+        }
         Instant cutoff = Instant.now().minus(Duration.ofMinutes(WINDOW_MINUTES));
-        List<IncidentEntity> recentActive = incidentRepository.findAll().stream()
-                .filter(incident -> incident.getTriggeredAt() != null)
-                .filter(incident -> incident.getTriggeredAt().isAfter(cutoff))
-                .filter(incident -> isActiveStatus(incident.getStatus()))
+        List<IncidentEntity> recentActive = incidentRepository
+                .findByTriggeredAtAfterAndStatusIn(cutoff, ACTIVE_STATUSES)
+                .stream()
                 .filter(incident -> incident.getServiceName() != null)
                 .filter(incident -> incident.getIncidentId() != null
                         && !incident.getIncidentId().equals(incidentId))
@@ -121,30 +163,24 @@ public class CascadingFailureAnalyzer {
                 .orElse(false);
     }
 
-    private boolean isActiveStatus(String status) {
-        if (status == null) {
-            return false;
-        }
-        return "OPEN".equalsIgnoreCase(status)
-                || "DIAGNOSING".equalsIgnoreCase(status)
-                || "INVESTIGATING".equalsIgnoreCase(status)
-                || "AWAITING_APPROVAL".equalsIgnoreCase(status);
-    }
-
     private boolean areRelated(String left, String right) {
-        return left.equalsIgnoreCase(right) || shortestDistance(left, right) >= 0;
+        return left.equalsIgnoreCase(right)
+                || shortestDirectedDistance(left, right) >= 0
+                || shortestDirectedDistance(right, left) >= 0;
     }
 
-    private int shortestDistance(String left, String right) {
+    private int shortestDirectedDistance(String left, String right) {
+        String source = normalize(left);
+        String target = normalize(right);
         Deque<String> queue = new ArrayDeque<>();
         Set<String> visited = new LinkedHashSet<>();
-        queue.add(left);
+        queue.add(source);
         int distance = 0;
         while (!queue.isEmpty()) {
             int levelSize = queue.size();
             for (int i = 0; i < levelSize; i++) {
                 String current = queue.removeFirst();
-                if (current.equalsIgnoreCase(right)) {
+                if (current.equals(target)) {
                     return distance;
                 }
                 if (!visited.add(current)) {
@@ -160,14 +196,31 @@ public class CascadingFailureAnalyzer {
     }
 
     private int dependencyDepth(String service) {
-        int depth = shortestDistance("api-gateway", service);
-        return depth >= 0 ? depth : 0;
+        String target = normalize(service);
+        Set<String> allTargets = new LinkedHashSet<>();
+        dependencies.values().forEach(allTargets::addAll);
+
+        List<String> roots = dependencies.keySet().stream()
+                .filter(node -> !allTargets.contains(node))
+                .toList();
+        if (roots.isEmpty()) {
+            roots = new ArrayList<>(dependencies.keySet());
+        }
+
+        int maxDepth = 0;
+        for (String root : roots) {
+            int depth = shortestDirectedDistance(root, target);
+            if (depth > maxDepth) {
+                maxDepth = depth;
+            }
+        }
+        return maxDepth;
     }
 
     private Set<String> reachableServices(String service) {
         LinkedHashSet<String> reachable = new LinkedHashSet<>();
         Deque<String> queue = new ArrayDeque<>();
-        queue.add(service);
+        queue.add(normalize(service));
         while (!queue.isEmpty()) {
             String current = queue.removeFirst();
             if (!reachable.add(current)) {
@@ -176,5 +229,9 @@ public class CascadingFailureAnalyzer {
             queue.addAll(dependencies.getOrDefault(current, Collections.emptySet()));
         }
         return reachable;
+    }
+
+    private static String normalize(String serviceName) {
+        return serviceName.trim().toLowerCase(Locale.ROOT);
     }
 }

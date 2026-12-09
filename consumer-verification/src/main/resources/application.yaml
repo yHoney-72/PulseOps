@@ -2,7 +2,7 @@ spring:
   config:
     import: optional:file:.env[.properties],optional:file:consumer-verification/.env[.properties]
   application:
-    name: independent-orders-consumer
+    name: ${SPRING_APPLICATION_NAME:independent-orders-consumer}
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
@@ -22,6 +22,7 @@ pulseops:
   server-url: ${PULSEOPS_SERVER_URL:}
   security:
     api-key: ${PULSEOPS_API_KEY:}
+    operator-api-key: ${PULSEOPS_OPERATOR_API_KEY:}
     actuator-token: ${PULSEOPS_METRICS_TOKEN:}
   runtime-type: ${PULSEOPS_RUNTIME_TYPE:}
   registration:

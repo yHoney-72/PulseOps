@@ -141,6 +141,7 @@ export function createControlPlaneClient({
       postLifecycle(`/incidents/${encodeURIComponent(incidentId)}/reject`),
     clearResolvedOperationsIncidents: () =>
       request('/incidents/resolved', { method: 'DELETE' }),
+    startDemoSession: () => postLifecycle('/auth/session/demo'),
     logout: async () => {
       await request('/auth/session', { method: 'DELETE', allowErrorStatuses: [401] });
       setControlPlaneCsrfToken('');

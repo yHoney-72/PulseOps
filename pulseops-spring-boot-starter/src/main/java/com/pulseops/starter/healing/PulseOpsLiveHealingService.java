@@ -3,7 +3,7 @@ package com.pulseops.starter.healing;
 import com.pulseops.starter.chaos.PulseOpsChaosService;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.ApplicationContext;
 
@@ -13,8 +13,9 @@ public class PulseOpsLiveHealingService {
 
     private final ApplicationContext applicationContext;
     private final PulseOpsChaosService chaosService;
-    private volatile Semaphore throttleSemaphore =
-            new Semaphore(DEFAULT_MAX_CONCURRENT_REQUESTS, true);
+    private final AtomicInteger maxConcurrentRequests =
+            new AtomicInteger(DEFAULT_MAX_CONCURRENT_REQUESTS);
+    private final AtomicInteger inFlightRequests = new AtomicInteger(0);
 
     public PulseOpsLiveHealingService(ApplicationContext applicationContext,
                                       PulseOpsChaosService chaosService) {
@@ -38,7 +39,6 @@ public class PulseOpsLiveHealingService {
             // CacheManager is optional in host microservices.
         }
         chaosService.clearMemoryBallast();
-        System.gc();
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("heapBeforeMb", heapBeforeMb);
         result.put("heapAfterMb", usedHeapMb());
@@ -46,15 +46,40 @@ public class PulseOpsLiveHealingService {
     }
 
     public void applyTrafficThrottle(int maxConcurrentRequests) {
-        throttleSemaphore = new Semaphore(Math.max(0, maxConcurrentRequests), true);
+        this.maxConcurrentRequests.set(Math.max(0, maxConcurrentRequests));
     }
 
     public void resetHealingControls() {
-        throttleSemaphore = new Semaphore(DEFAULT_MAX_CONCURRENT_REQUESTS, true);
+        this.maxConcurrentRequests.set(DEFAULT_MAX_CONCURRENT_REQUESTS);
     }
 
-    public Semaphore getThrottleSemaphore() {
-        return throttleSemaphore;
+    public boolean tryAcquireRequestSlot() {
+        while (true) {
+            int current = inFlightRequests.get();
+            int limit = maxConcurrentRequests.get();
+            if (current >= limit) {
+                return false;
+            }
+            if (inFlightRequests.compareAndSet(current, current + 1)) {
+                return true;
+            }
+        }
+    }
+
+    public void releaseRequestSlot() {
+        inFlightRequests.updateAndGet(current -> Math.max(0, current - 1));
+    }
+
+    public int getMaxConcurrentRequests() {
+        return maxConcurrentRequests.get();
+    }
+
+    public int getInFlightRequests() {
+        return inFlightRequests.get();
+    }
+
+    public int getAvailableRequestSlots() {
+        return Math.max(0, maxConcurrentRequests.get() - inFlightRequests.get());
     }
 
     public long usedHeapMb() {

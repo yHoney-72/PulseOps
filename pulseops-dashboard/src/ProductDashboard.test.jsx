@@ -54,6 +54,7 @@ function jsonResponse(body, status = 200) {
 function configureSuccessfulFetch({
   authenticated = true,
   oidcEnabled = true,
+  demoEnabled = false,
   role = 'ADMIN',
   services = [operationsService],
   incidents = [],
@@ -79,14 +80,19 @@ function configureSuccessfulFetch({
   const chaosByService = new Map();
   const fetchMock = vi.fn(async (url, options = {}) => {
     const target = String(url);
+    if (target.endsWith('/api/v1/auth/session/demo') && options.method === 'POST') {
+      if (!demoEnabled) return jsonResponse({ authenticated: false, oidcEnabled, demoEnabled: false }, 404);
+      currentAuthenticated = true;
+      return jsonResponse({ authenticated: true, oidcEnabled, demoEnabled: true, user: 'portfolio-demo', roles: ['OPERATOR'], csrfToken: 'demo-csrf-token' });
+    }
     if (target.endsWith('/api/v1/auth/session')) {
       if (options.method === 'DELETE') {
         currentAuthenticated = false;
         return jsonResponse({}, 204);
       }
       return currentAuthenticated
-        ? jsonResponse({ authenticated: true, oidcEnabled, user: 'operator@example.test', roles: [role], csrfToken: 'test-csrf-token' })
-        : jsonResponse({ authenticated: false, oidcEnabled, csrfToken: 'test-csrf-token' }, 401);
+        ? jsonResponse({ authenticated: true, oidcEnabled, demoEnabled, user: 'operator@example.test', roles: [role], csrfToken: 'test-csrf-token' })
+        : jsonResponse({ authenticated: false, oidcEnabled, demoEnabled, csrfToken: 'test-csrf-token' }, 401);
     }
     if (target.endsWith('/registry/services')) return jsonResponse(currentServices);
     if (target.includes('/registry/services/') && target.endsWith('/policy')) {
@@ -257,6 +263,19 @@ describe('PulseOps dashboard + login', () => {
 
     expect(await screen.findByText(/OIDC sign-in is unavailable/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/operator api key/i)).not.toBeInTheDocument();
+  });
+
+  it('launches a portfolio demo session when opt-in demo mode is enabled', async () => {
+    const fetchMock = configureSuccessfulFetch({ authenticated: false, oidcEnabled: false, demoEnabled: true });
+    const user = userEvent.setup();
+    render(<ProductDashboard />);
+
+    const demoButton = await screen.findByRole('button', { name: /launch portfolio demo/i });
+    await user.click(demoButton);
+
+    await connect(user);
+    expect(fetchMock.mock.calls.some(([url, opts]) => String(url).endsWith('/api/v1/auth/session/demo') && opts?.method === 'POST')).toBe(true);
+    expect(screen.getByText(/portfolio-demo/i)).toBeInTheDocument();
   });
 
   it('redirects to live Operations and renders the real dashboard navigation', async () => {
@@ -721,8 +740,8 @@ describe('PulseOps dashboard + login', () => {
 
     await waitFor(() => expect(document.querySelector('.ops-workspace')).toBeInTheDocument());
     await screen.findByRole('heading', { name: 'Service operations' });
-    await user.click(screen.getByRole('button', { name: 'Open details for legacy-orders' }));
-    const autoHeal = screen.getByRole('switch', { name: 'Auto-heal for legacy-orders' });
+    await user.click(await screen.findByRole('button', { name: 'Open details for legacy-orders' }));
+    const autoHeal = await screen.findByRole('switch', { name: 'Auto-heal for legacy-orders' });
     await user.click(autoHeal);
 
     expect((await screen.findAllByText(/Could not update Auto-heal for legacy-orders/i)).length).toBeGreaterThan(0);

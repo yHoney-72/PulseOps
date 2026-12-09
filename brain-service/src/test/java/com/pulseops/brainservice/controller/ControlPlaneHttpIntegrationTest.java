@@ -196,6 +196,10 @@ class ControlPlaneHttpIntegrationTest {
                 sessionUrl, Map.of("operatorApiKey", "control-plane-operator-key"), String.class);
         assertThat(login.getStatusCode()).isEqualTo(HttpStatus.GONE);
         assertThat(login.getHeaders().getFirst(HttpHeaders.SET_COOKIE)).isNull();
+        ResponseEntity<String> demoLogin = restTemplate.postForEntity(
+                sessionUrl + "/demo", HttpEntity.EMPTY, String.class);
+        assertThat(demoLogin.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(demoLogin.getHeaders().getFirst(HttpHeaders.SET_COOKIE)).isNull();
         assertThat(restTemplate.getForEntity(sessionUrl, String.class).getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
 

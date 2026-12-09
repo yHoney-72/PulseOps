@@ -11,6 +11,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -61,6 +62,10 @@ public class ManualActionHistoryService {
     }
 
     @Scheduled(cron = "${pulseops.action-history.retention-cleanup-cron:0 25 3 * * *}")
+    @SchedulerLock(
+            name = "ManualActionHistoryService_purgeExpired",
+            lockAtMostFor = "PT5M",
+            lockAtLeastFor = "PT5S")
     @Transactional
     public int purgeExpired() {
         return repository.deleteOlderThan(Instant.now().minus(90, ChronoUnit.DAYS));

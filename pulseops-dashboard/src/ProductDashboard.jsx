@@ -26,6 +26,8 @@ export default function ProductDashboard() {
       : ''
   ));
   const [oidcEnabled, setOidcEnabled] = useState(false);
+  const [demoEnabled, setDemoEnabled] = useState(false);
+  const [launchingDemo, setLaunchingDemo] = useState(false);
   const [operator, setOperator] = useState(null);
 
   useEffect(() => {
@@ -41,6 +43,7 @@ export default function ProductDashboard() {
         if (!active) return;
         setControlPlaneCsrfToken(status.csrfToken);
         setOidcEnabled(Boolean(status.oidcEnabled));
+        setDemoEnabled(Boolean(status.demoEnabled));
         if (response.ok && status.authenticated) {
           setAuthConfigured(true);
           setOperator({ user: status.user, roles: status.roles || [] });
@@ -72,6 +75,25 @@ export default function ProductDashboard() {
     window.addEventListener('hashchange', normalizeOperationsUrl);
     return () => window.removeEventListener('hashchange', normalizeOperationsUrl);
   }, [authConfigured]);
+
+  const launchDemo = async () => {
+    setLaunchingDemo(true);
+    setCredentialError('');
+    try {
+      const status = await apiClient.startDemoSession();
+      if (status?.csrfToken) {
+        setControlPlaneCsrfToken(status.csrfToken);
+      }
+      if (status?.authenticated) {
+        setAuthConfigured(true);
+        setOperator({ user: status.user || 'portfolio-demo', roles: status.roles || ['OPERATOR'] });
+      }
+    } catch (error) {
+      setCredentialError(error.message || 'Could not start the portfolio demo session.');
+    } finally {
+      setLaunchingDemo(false);
+    }
+  };
 
   const disconnect = async () => {
     try {
@@ -105,6 +127,15 @@ export default function ProductDashboard() {
             <a className="product-button product-button-primary" href="/oauth2/authorization/pulseops">
               <ShieldCheck size={16} /> Sign in with identity provider
             </a>
+          ) : demoEnabled ? (
+            <button
+              type="button"
+              className="product-button product-button-primary"
+              disabled={launchingDemo}
+              onClick={launchDemo}
+            >
+              <ShieldCheck size={16} /> {launchingDemo ? 'Launching demo…' : 'Launch Portfolio Demo'}
+            </button>
           ) : (
             <div className="product-form-error" role="status">OIDC sign-in is unavailable because Brain Service has not been configured with an identity provider.</div>
           )}

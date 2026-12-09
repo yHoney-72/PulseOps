@@ -71,22 +71,29 @@ projects, the `1.0.0` coordinates are `io.github.yhoney-72:pulseops-spring-boot-
 
 ### Start the Control Plane (Dashboard, Brain Service, PostgreSQL, Keycloak, MCP Server)
 
-#### Option 1: One-command Docker Compose (recommended)
+#### Option 1: One-command Quick Setup (recommended)
 
-From the repository root, create your own `.env` from [`.env.example`](.env.example) with **your own** unique database password, Keycloak admin password, and API keys (never commit `.env`):
+From the repository root, run the quick-start script (it generates `.env` with `0600` random secrets if missing, builds and starts Docker Compose, waits for Brain Service health, and prints copy-paste consumer config):
 
 ```sh
-cp .env.example .env
-chmod 600 .env
-# Edit .env and set PULSEOPS_DB_PASSWORD, KEYCLOAK_ADMIN_PASSWORD, PULSEOPS_API_KEY, PULSEOPS_OPERATOR_API_KEY
-docker compose up -d --build
+./scripts/quick-start.sh
 ```
+
+Want a ready-to-show **Portfolio Demo** (control plane + 2 live instrumented Spring Boot microservices + one-click demo login + `demo-orders-service -> demo-payments-service` cascade edge)? Run:
+
+```sh
+./scripts/quick-start.sh --demo
+```
+
+See [deploy/instabox/README.md](deploy/instabox/README.md) for hosting this portfolio demo on **InstaBox (`instabox.sh`)** with `Save snapshot` and HTTPS port forwarding.
+
+Or initialize `.env` from [`.env.example`](.env.example) manually (`chmod 600 .env`) and run `docker compose up -d --build`.
 
 This single command starts:
 - **Brain Service + Dashboard UI**: `http://127.0.0.1:8084`
 - **MCP Server**: `http://127.0.0.1:8085`
 - **PostgreSQL**: `127.0.0.1:5433` (persistent volume `pulseops-postgres-data`)
-- **Keycloak (OIDC)**: `http://127.0.0.1:8086` (persistent volume `keycloak-data`)
+- **Keycloak (OIDC)**: `http://127.0.0.1:8086` (persistent volume `keycloak-data`; skipped in `--demo`)
 
 > **Tip for host-run Spring Boot apps:** When Brain Service runs inside Docker and your Spring Boot app runs directly on your host machine, set `PULSEOPS_HOST_IP=host.docker.internal` (or `pulseops.registration.host-ip: host.docker.internal`) in your app so containerized Brain Service can probe your app's `/actuator/health` endpoint.
 
@@ -216,6 +223,8 @@ server:
 pulseops:
   enabled: true
   server-url: ${PULSEOPS_SERVER_URL:http://127.0.0.1:8084}
+  chaos:
+    enabled: false # Opt-in only; leave false in production so /* chaos filter is not registered
   security:
     api-key: ${PULSEOPS_API_KEY:}
     actuator-token: ${PULSEOPS_METRICS_TOKEN:}
@@ -231,7 +240,9 @@ Set `spring.application.name`, a consumer key matching Brain Service's
 `PULSEOPS_API_KEY`, and a metrics bearer token when non-health Actuator endpoints are
 exposed. The starter also accepts `pulseops.security.api-key` directly; do not put
 secrets in source control. The advertised health endpoint must be reachable by Brain
-Service. See the [Starter reference](pulseops-spring-boot-starter/README.md) and
+Service. `pulseops.chaos.enabled` defaults to `false` so production traffic bypasses the
+`/*` chaos filter completely, while `/pulseops/*` endpoint key protection stays active.
+See the [Starter reference](pulseops-spring-boot-starter/README.md) and
 [independent consumer guide](consumer-verification/README.md).
 
 Only Java 17 and Spring Boot 3.3.4 have been verified for external Starter consumption.
@@ -246,6 +257,12 @@ heartbeat evidence, latest metrics, and incidents. Health failures are detected 
 the configured consecutive-failure threshold (two by default). A successful health
 probe can resolve eligible health incidents; manually resolving an incident is not proof
 that a service recovered.
+
+Brain Service manages PostgreSQL schema upgrades with Flyway (`V1__init.sql`,
+`spring.jpa.hibernate.ddl-auto=validate`) and coordinates scheduled health polling and
+retention jobs across multiple Brain Service replicas with PostgreSQL-backed ShedLock
+locks (`shedlock` table). If upgrading an existing database created before Flyway was
+enabled, set `PULSEOPS_FLYWAY_BASELINE_ON_MIGRATE=true` on the first boot only.
 
 AI diagnosis is disabled by default. To opt in, set a supported provider, model, and
 provider credential in the **Brain Service** environment and restart it. Never put AI

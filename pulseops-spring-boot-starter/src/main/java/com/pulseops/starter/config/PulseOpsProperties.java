@@ -19,6 +19,7 @@ public class PulseOpsProperties {
     private Registration registration = new Registration();
     private Observability observability = new Observability();
     private Quickstart quickstart = new Quickstart();
+    private Chaos chaos = new Chaos();
 
     public boolean isEnabled() {
         return enabled;
@@ -150,6 +151,14 @@ public class PulseOpsProperties {
         this.quickstart = quickstart == null ? new Quickstart() : quickstart;
     }
 
+    public Chaos getChaos() {
+        return chaos;
+    }
+
+    public void setChaos(Chaos chaos) {
+        this.chaos = chaos == null ? new Chaos() : chaos;
+    }
+
     public static class Security {
         private String apiKey = "";
         private String operatorApiKey = "";
@@ -198,6 +207,18 @@ public class PulseOpsProperties {
 
     public static class Quickstart {
         private boolean enabled = true;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+    }
+
+    public static class Chaos {
+        private boolean enabled = false;
 
         public boolean isEnabled() {
             return enabled;

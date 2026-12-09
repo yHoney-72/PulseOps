@@ -70,7 +70,8 @@ public class OidcSecurityConfiguration {
                                 new AntPathRequestMatcher("/api/v1/observability/alerts")))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/", "/index.html", "/assets/**", "/favicon.ico",
-                                "/api/v1/auth/session", "/actuator/health",
+                                "/api/v1/auth/session", "/api/v1/auth/session/demo",
+                                "/actuator/health",
                                 "/oauth2/**", "/login/**",
                                 "/api/v1/registry/register",
                                 "/api/v1/registry/deregister").permitAll()
@@ -153,7 +154,8 @@ public class OidcSecurityConfiguration {
                                 new AntPathRequestMatcher("/api/v1/observability/snapshots"),
                                 new AntPathRequestMatcher("/api/v1/observability/alerts")))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/v1/auth/session", "/actuator/health",
+                        .requestMatchers("/api/v1/auth/session", "/api/v1/auth/session/demo",
+                                "/actuator/health",
                                 "/oauth2/**", "/login/**", "/", "/index.html",
                                 "/assets/**", "/favicon.ico", "/api/v1/registry/register",
                                 "/api/v1/registry/deregister")

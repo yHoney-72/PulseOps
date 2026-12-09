@@ -41,7 +41,6 @@ public class PulseOpsChaosService {
         latencyMs = 0;
         errorRate = 0.0;
         clearMemoryBallast();
-        System.gc();
     }
 
     public long getLatencyMs() {

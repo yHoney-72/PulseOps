@@ -82,6 +82,12 @@
       "type": "java.lang.Boolean",
       "defaultValue": true,
       "description": "Writes or refreshes the generated PULSEOPS_QUICKSTART.md file when it is safe to do so."
+    },
+    {
+      "name": "pulseops.chaos.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Enables the opt-in /* servlet filter for chaos injection and traffic throttling. Disabled by default so production traffic is not intercepted."
     }
   ]
 }

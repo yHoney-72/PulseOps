@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +22,11 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, Long> 
     List<IncidentEntity> findByStatusIgnoreCase(String status);
     @Query("select i from IncidentEntity i where upper(i.status) in :statuses")
     List<IncidentEntity> findByStatusInIgnoreCase(@Param("statuses") Collection<String> statuses);
+
+    @Query("select i from IncidentEntity i where i.triggeredAt > :cutoff and upper(i.status) in :statuses")
+    List<IncidentEntity> findByTriggeredAtAfterAndStatusIn(
+            @Param("cutoff") Instant cutoff,
+            @Param("statuses") Collection<String> statuses);
     List<IncidentEntity> findByServiceNameOrderByTriggeredAtDesc(String serviceName);
     List<IncidentEntity> findByServiceName(String serviceName);
     @Lock(LockModeType.PESSIMISTIC_WRITE)

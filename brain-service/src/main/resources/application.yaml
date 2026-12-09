@@ -14,12 +14,15 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: false
     properties:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: ${PULSEOPS_FLYWAY_ENABLED:true}
+    baseline-on-migrate: ${PULSEOPS_FLYWAY_BASELINE_ON_MIGRATE:false}
 
 server:
   port: 8084
@@ -51,6 +54,8 @@ info:
     name: PulseOps Brain Service
     description: AI-powered incident diagnosis
 pulseops:
+  demo:
+    enabled: ${PULSEOPS_DEMO_MODE:false}
   ui:
     open-browser: ${PULSEOPS_UI_OPEN_BROWSER:true}
   security:
@@ -98,6 +103,8 @@ pulseops:
     watchdog:
       timeout-ms: 90000
       interval-ms: 5000
+  cascade:
+    dependencies: ${PULSEOPS_CASCADE_DEPENDENCIES:}
 logging:
   level:
     io.modelcontextprotocol: WARN

@@ -10,6 +10,7 @@ import com.pulseops.brainservice.repository.ObservabilitySnapshotRepository;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -58,6 +59,10 @@ public class ObservabilityHistoryService {
     }
 
     @Scheduled(cron = "${pulseops.observability.retention-cleanup-cron:0 15 3 * * *}")
+    @SchedulerLock(
+            name = "ObservabilityHistoryService_purgeExpired",
+            lockAtMostFor = "PT5M",
+            lockAtLeastFor = "PT5S")
     @Transactional
     public int purgeExpired() {
         return repository.deleteOlderThan(Instant.now().minus(7, ChronoUnit.DAYS));

@@ -75,7 +75,8 @@ class PulseOpsAutoConfigurationTest {
                     "pulseops.registration.heartbeat-interval-ms",
                     "pulseops.observability.enabled",
                     "pulseops.observability.collection-interval-ms",
-                    "pulseops.quickstart.enabled");
+                    "pulseops.quickstart.enabled",
+                    "pulseops.chaos.enabled");
         }
     }
 
@@ -90,10 +91,22 @@ class PulseOpsAutoConfigurationTest {
             assertThat(context).hasSingleBean(PulseOpsObservabilityAgent.class);
             assertThat(context).hasSingleBean(PulseOpsObservabilityCollector.class);
             assertThat(context).hasSingleBean(PulseOpsMetricsEndpoint.class);
-            assertThat(context).hasBean("pulseOpsChaosFilter");
+            assertThat(context).hasBean("pulseOpsEndpointSecurityFilter");
+            assertThat(context).doesNotHaveBean("pulseOpsChaosFilter");
             assertThat(context).hasBean("pulseOpsActuatorSecurityFilter");
             assertThat(context).hasBean("pulseOpsQuickstartGenerator");
         });
+    }
+
+    @Test
+    void chaosFilterIsOptInAndOnlyRegisteredWhenExplicitlyEnabled() {
+        discoveredAutoConfiguration
+                .withPropertyValues("pulseops.chaos.enabled=true")
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).hasBean("pulseOpsEndpointSecurityFilter");
+                    assertThat(context).hasBean("pulseOpsChaosFilter");
+                });
     }
 
     @Test
@@ -124,6 +137,7 @@ class PulseOpsAutoConfigurationTest {
                     assertThat(context).doesNotHaveBean(PulseOpsObservabilityAgent.class);
                     assertThat(context).doesNotHaveBean(PulseOpsObservabilityCollector.class);
                     assertThat(context).doesNotHaveBean(PulseOpsMetricsEndpoint.class);
+                    assertThat(context).doesNotHaveBean("pulseOpsEndpointSecurityFilter");
                     assertThat(context).doesNotHaveBean("pulseOpsChaosFilter");
                     assertThat(context).hasBean("pulseOpsActuatorSecurityFilter");
                     assertThat(context).doesNotHaveBean("pulseOpsQuickstartGenerator");
@@ -280,6 +294,7 @@ class PulseOpsAutoConfigurationTest {
                     assertThat(context).hasNotFailed();
                     assertThat(context).doesNotHaveBean(PulseOpsRegistrationAgent.class);
                     assertThat(context).doesNotHaveBean(PulseOpsActuatorEndpoints.class);
+                    assertThat(context).doesNotHaveBean("pulseOpsEndpointSecurityFilter");
                     assertThat(context).doesNotHaveBean("pulseOpsChaosFilter");
                     assertThat(context).doesNotHaveBean("pulseOpsActuatorSecurityFilter");
                 });

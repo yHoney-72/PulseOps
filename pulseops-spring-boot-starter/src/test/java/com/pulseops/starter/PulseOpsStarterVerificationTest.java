@@ -36,6 +36,7 @@ import org.springframework.http.ResponseEntity;
                 "pulseops.security.operator-api-key=verification-operator-key",
                 "pulseops.security.actuator-token=actuator-test-token",
                 "pulseops.quickstart.enabled=false",
+                "pulseops.chaos.enabled=true",
                 "spring.application.name=test-service"
         })
 class PulseOpsStarterVerificationTest {
@@ -121,18 +122,17 @@ class PulseOpsStarterVerificationTest {
                 restTemplate.postForEntity("/pulseops/heal", throttleRequest, Map.class);
         assertEquals(HttpStatus.OK, throttle.getStatusCode());
         assertEquals(1, ((Number) throttle.getBody().get("maxConcurrentRequests")).intValue());
-        var throttleSemaphore = healingService.getThrottleSemaphore();
-        assertEquals(1, throttleSemaphore.availablePermits());
-        assertTrue(throttleSemaphore.tryAcquire());
+        assertEquals(1, healingService.getAvailableRequestSlots());
+        assertTrue(healingService.tryAcquireRequestSlot());
         try {
             ResponseEntity<String> throttledResponse =
                     restTemplate.getForEntity("/throttle-probe", String.class);
             assertEquals(429, throttledResponse.getStatusCode().value(),
-                    "Traffic throttle should reject requests when permits are exhausted");
+                    "Traffic throttle should reject requests when slots are exhausted");
         } finally {
-            throttleSemaphore.release();
+            healingService.releaseRequestSlot();
         }
-        assertEquals(1, throttleSemaphore.availablePermits());
+        assertEquals(1, healingService.getAvailableRequestSlots());
 
         HttpEntity<Map<String, Object>> resetRequest =
                 operatorRequest(Map.of("action", "RESET"));

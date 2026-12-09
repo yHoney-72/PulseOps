@@ -92,12 +92,74 @@ services:
       PULSEOPS_REMEDIATION_DRY_RUN: ${PULSEOPS_REMEDIATION_DRY_RUN:-true}
       PULSEOPS_REMEDIATION_ALLOWED_SERVICES: ${PULSEOPS_REMEDIATION_ALLOWED_SERVICES:-}
       PULSEOPS_SESSION_COOKIE_SECURE: ${PULSEOPS_SESSION_COOKIE_SECURE:-false}
+      PULSEOPS_DEMO_MODE: ${PULSEOPS_DEMO_MODE:-false}
+      PULSEOPS_CASCADE_DEPENDENCIES: ${PULSEOPS_CASCADE_DEPENDENCIES:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
       - "${PULSEOPS_BIND_HOST:-127.0.0.1}:8084:8084"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  demo-orders-service:
+    profiles: ["demo"]
+    build:
+      context: .
+      dockerfile: consumer-verification/Dockerfile
+    depends_on:
+      brain-service:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_NAME: demo-orders-service
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: "8089"
+      PULSEOPS_SERVER_URL: http://brain-service:8084
+      PULSEOPS_HOST_IP: demo-orders-service
+      PULSEOPS_RUNTIME_TYPE: DOCKER
+      PULSEOPS_API_KEY: ${PULSEOPS_API_KEY:?Set PULSEOPS_API_KEY in .env before starting}
+      PULSEOPS_OPERATOR_API_KEY: ${PULSEOPS_OPERATOR_API_KEY:?Set PULSEOPS_OPERATOR_API_KEY in .env before starting}
+      PULSEOPS_METRICS_TOKEN: ${PULSEOPS_METRICS_TOKEN:-}
+      PULSEOPS_CHAOS_ENABLED: "true"
+      PULSEOPS_HEARTBEAT_INTERVAL_MS: "10000"
+      PULSEOPS_OBSERVABILITY_INTERVAL_MS: "10000"
+    ports:
+      - "${PULSEOPS_BIND_HOST:-127.0.0.1}:8089:8089"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8089/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  demo-payments-service:
+    profiles: ["demo"]
+    build:
+      context: .
+      dockerfile: consumer-verification/Dockerfile
+    depends_on:
+      brain-service:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_NAME: demo-payments-service
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: "8090"
+      PULSEOPS_SERVER_URL: http://brain-service:8084
+      PULSEOPS_HOST_IP: demo-payments-service
+      PULSEOPS_RUNTIME_TYPE: DOCKER
+      PULSEOPS_API_KEY: ${PULSEOPS_API_KEY:?Set PULSEOPS_API_KEY in .env before starting}
+      PULSEOPS_OPERATOR_API_KEY: ${PULSEOPS_OPERATOR_API_KEY:?Set PULSEOPS_OPERATOR_API_KEY in .env before starting}
+      PULSEOPS_METRICS_TOKEN: ${PULSEOPS_METRICS_TOKEN:-}
+      PULSEOPS_CHAOS_ENABLED: "true"
+      PULSEOPS_HEARTBEAT_INTERVAL_MS: "10000"
+      PULSEOPS_OBSERVABILITY_INTERVAL_MS: "10000"
+    ports:
+      - "${PULSEOPS_BIND_HOST:-127.0.0.1}:8090:8090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/actuator/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 15

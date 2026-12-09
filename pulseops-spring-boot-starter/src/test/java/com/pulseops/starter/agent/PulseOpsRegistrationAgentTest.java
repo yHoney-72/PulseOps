@@ -222,15 +222,15 @@ class PulseOpsRegistrationAgentTest {
                     new TypeReference<>() {});
             payloads.add(payload);
             String instanceId = String.valueOf(payload.get("instanceId"));
+            int attempt = registrations.incrementAndGet();
+            exchange.sendResponseHeaders(attempt == 1 ? 503 : 200, -1);
+            exchange.close();
             if (firstInstanceId.compareAndSet(null, instanceId)
                     || firstInstanceId.get().equals(instanceId)) {
                 firstInstanceRequests.countDown();
             } else {
                 secondInstanceRegistered.countDown();
             }
-            int attempt = registrations.incrementAndGet();
-            exchange.sendResponseHeaders(attempt == 1 ? 503 : 200, -1);
-            exchange.close();
             initialRequests.countDown();
         });
         server.createContext("/api/v1/system/status", exchange -> {

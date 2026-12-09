@@ -65,7 +65,7 @@ public class ManualActionAuditAspect {
         }
         String path = request.getServletPath();
         return path.startsWith("/api/v1/")
-                && !path.equals("/api/v1/auth/session")
+                && !path.startsWith("/api/v1/auth/session")
                 && !path.startsWith("/api/v1/registry/register")
                 && !path.startsWith("/api/v1/registry/deregister")
                 && !path.startsWith("/api/v1/observability/snapshots");
