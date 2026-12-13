@@ -1,5 +1,10 @@
 # PulseOps
 
+[![CI](https://github.com/yHoney-72/PulseOps/actions/workflows/ci.yml/badge.svg)](https://github.com/yHoney-72/PulseOps/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.yhoney-72/pulseops-spring-boot-starter)](https://central.sonatype.com/artifact/io.github.yhoney-72/pulseops-spring-boot-starter)
+[![Java](https://img.shields.io/badge/Java-17%2B-orange)](https://adoptium.net/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 PulseOps is a self-hostable control plane for connected Spring Boot services. Its
 Starter registers applications, refreshes instance heartbeats, and reports bounded
 runtime metrics. Brain Service polls health, records incidents and evidence, and serves
