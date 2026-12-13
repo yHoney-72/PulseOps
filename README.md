@@ -22,6 +22,12 @@ Docker-to-Systemd failover, and graceful `SIGTERM` shutdown; see
 [SECURITY.md](SECURITY.md) for security boundaries and disabled unsafe execution controls
 (`DISABLED_UNSANDBOXED_EXECUTION`, `LOCAL_JVM` restart).
 
+## Dashboard Preview
+
+| Operations Overview & Registered Services | Incident Response & Lifecycle |
+|---|---|
+| ![PulseOps Operations Overview](docs/images/dashboard-overview.png) | ![PulseOps Incident Response](docs/images/incident-response.png) |
+
 ## Architecture
 
 ```mermaid
