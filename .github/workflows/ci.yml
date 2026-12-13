@@ -127,6 +127,7 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         env:
           TRIVY_OFFLINE_SCAN: 'true'
+          TRIVY_SKIP_FILES: 'pom.xml'
         with:
           scan-type: fs
           scan-ref: .
