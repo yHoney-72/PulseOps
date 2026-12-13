@@ -411,7 +411,7 @@ export default function OperationsConsole({
         setToast(`Refresh failed: ${failMessage}`);
       }
     }
-  }, [requestSnapshot]);
+  }, [requestSnapshot, setAiConfiguration, setAiSettingsForm]);
 
   const refresh = useCallback(async ({ manual = false, force = false } = {}) => {
     if (activeRefreshRef.current) {

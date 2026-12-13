@@ -52,7 +52,11 @@ export function useHistoryFeeds(apiClient, connectionStatus) {
   }, [apiClient]);
 
   useEffect(() => {
-    if (connectionStatus === 'connected') void loadActionHistory();
+    if (connectionStatus !== 'connected') return undefined;
+    const timer = window.setTimeout(() => {
+      void loadActionHistory();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [connectionStatus, loadActionHistory]);
 
   return {
