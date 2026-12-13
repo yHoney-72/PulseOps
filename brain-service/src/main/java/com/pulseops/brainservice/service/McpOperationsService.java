@@ -10,12 +10,18 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.URI;
 import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.Map;
 
 @Service
 public class McpOperationsService {
     private static final Logger log = LoggerFactory.getLogger(McpOperationsService.class);
+    private static final int MAX_CONNECT_PROBE_MS = 2_000;
     private final McpProperties properties;
 
     @Value("${pulseops.security.operator-api-key:}")
@@ -58,6 +64,11 @@ public class McpOperationsService {
         if (!properties.isEnabled()) {
             return "MCP operations are disabled by server configuration";
         }
+        if (!isEndpointReachable()) {
+            log.debug("MCP endpoint {} is unreachable; skipping {} without blocking",
+                    properties.getUrl(), toolName);
+            return "MCP operation unavailable";
+        }
         try (McpSyncClient client = createClient()) {
             client.initialize();
             McpSchema.CallToolResult result = client.callTool(
@@ -80,9 +91,37 @@ public class McpOperationsService {
         }
     }
 
+    private boolean isEndpointReachable() {
+        URI uri;
+        try {
+            uri = URI.create(properties.getUrl());
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
+        String host = uri.getHost();
+        if (host == null || host.isBlank()) {
+            return false;
+        }
+        int port = uri.getPort();
+        if (port <= 0) {
+            port = "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
+        }
+        int timeoutMs = (int) Math.min(MAX_CONNECT_PROBE_MS,
+                Math.max(200L, properties.getTimeout().toMillis()));
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), timeoutMs);
+            return true;
+        } catch (IOException exception) {
+            return false;
+        }
+    }
+
     private McpSyncClient createClient() {
+        Duration connectTimeout = properties.getTimeout().compareTo(Duration.ofSeconds(2)) > 0
+                ? Duration.ofSeconds(2)
+                : properties.getTimeout();
         HttpClient.Builder httpClient = HttpClient.newBuilder()
-                .connectTimeout(properties.getTimeout());
+                .connectTimeout(connectTimeout);
         HttpClientSseClientTransport.Builder transportBuilder =
                 HttpClientSseClientTransport.builder(properties.getUrl())
                         .clientBuilder(httpClient);
