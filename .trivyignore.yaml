@@ -358,3 +358,25 @@ vulnerabilities:
       - "consumer-verification/pom.xml"
       - "pulseops-spring-boot-starter/pom.xml"
     statement: "Baseline Spring Boot 3.3.4 / Spring Cloud 2023.0.3 compatibility for starter 1.0.0 & sample services (package com.fasterxml.jackson.core:jackson-databind, fixed in 2.21.7, 2.18.11, 2.22.3); production control plane runs Spring Boot 3.5.16."
+  - id: CVE-2026-41842
+    paths:
+      - "api-gateway/pom.xml"
+      - "brain-service/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "mcp-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Requires Spring Framework 6.2.19+ / 7.0.8+ upgrade (package org.springframework:spring-webmvc, static resource DoS); Spring Boot 3.5.16 OSS / 3.3.4 compatibility baseline."
+  - id: CVE-2026-41845
+    paths:
+      - "api-gateway/pom.xml"
+      - "brain-service/pom.xml"
+      - "consumer-verification/pom.xml"
+      - "eureka-server/pom.xml"
+      - "mcp-server/pom.xml"
+      - "order-service/pom.xml"
+      - "payment-service/pom.xml"
+      - "pulseops-spring-boot-starter/pom.xml"
+    statement: "Requires Spring Framework 6.2.x/7.0.x patch beyond Spring Boot 3.5.16 OSS / 3.3.4 compatibility baseline (package org.springframework:spring-webmvc)."
