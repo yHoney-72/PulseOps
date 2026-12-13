@@ -6,7 +6,8 @@ The starter adds PulseOps registration and service-side observability to a Sprin
 
 | Component | Supported / Verified | Notes |
 |---|---|---|
-| **Language / JDK** | **Java 17+** (17 verified; 21+ bytecode compatible) | Compiled for Java 17 (`java.net.http.HttpClient`, `HexFormat`). **Java 8 and 11 are not supported.** |
+| **Language / JDK** | **Java 17+** (17 & 21 verified; 25+ bytecode compatible) | Compiled for Java 17 (`java.net.http.HttpClient`, `HexFormat`). **Java 8 and 11 are not supported.** |
+| **Build Tools (Consumer)** | **Maven & Gradle** (Maven 3.8+, Gradle 8.12+ verified) | Resolves cleanly from `mavenCentral()` with no extra repository config. |
 | **Spring Boot** | **3.3.4** (verified); **3.0.x – 3.5.x** expected | Uses Spring Boot 3 `AutoConfiguration.imports` and `jakarta.servlet.*`. Other 3.x minor versions are unverified. **Spring Boot 2.x (`javax.*`) and Spring Boot 4.0+ are not supported.** |
 | **Web Stack** | **Spring Web MVC (Servlet)** | Requires `jakarta.servlet.*` and `OncePerRequestFilter`. **Reactive-only / WebFlux applications are not supported.** |
 | **Logging** | **Logback** (Spring Boot default) | `PulseOpsLogBufferAppender` attaches to Logback (`ch.qos.logback.*`). Log4j2-only apps will skip in-memory log capture. |
@@ -137,20 +138,41 @@ for a registered service instance and keeps the latest per instance in a bounded
 1,000 instances, 24-hour retention); the latest-snapshot cache is in-memory while historical
 snapshots (7 days) and operator action history (90 days) are persisted by Brain Service.
 
-## Maven dependency consumption
+## Maven & Gradle dependency consumption
 
 The starter coordinates are `io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0`.
 
 ### Option A: Consume from Maven Central (no token required)
 
-Add the dependency to your Spring Boot **3.x** (3.3.4 verified), **Java 17+** Servlet/MVC `pom.xml`:
+Add the dependency to your Spring Boot **3.x** (3.3.4 verified), **Java 17+** Servlet/MVC project:
 
+**Maven (`pom.xml`):**
 ```xml
 <dependency>
     <groupId>io.github.yhoney-72</groupId>
     <artifactId>pulseops-spring-boot-starter</artifactId>
     <version>1.0.0</version>
 </dependency>
+```
+
+**Gradle (`build.gradle` / `build.gradle.kts`):**
+```groovy
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0'
+}
+```
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0")
+}
 ```
 
 ### Option B: Consume from GitHub Packages

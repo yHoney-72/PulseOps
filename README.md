@@ -37,7 +37,8 @@ required for Starter registration.
 
 | Component | Supported / Verified | Notes |
 |---|---|---|
-| **Starter & Services Language** | **Java 17+** (17 verified; 21+ bytecode compatible) | **Java 8 and 11 are not supported.** |
+| **Starter & Services Language** | **Java 17+** (17 & 21 verified; 25+ bytecode compatible) | **Java 8 and 11 are not supported.** |
+| **Build Tools (Consumer)** | **Maven & Gradle** (Maven 3.8+, Gradle 8.12+ verified) | Published on Maven Central (`io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0`). |
 | **Spring Boot (Starter & Consumer)** | **3.3.4** (verified); **3.0.x – 3.5.x** expected | Servlet/MVC + Logback (`jakarta.*`). **Spring Boot 2.x, Spring Boot 4.0+, and reactive-only / WebFlux apps are not supported.** |
 | **Dashboard (`pulseops-dashboard`)** | **Node.js 20.19+** | React + Vite frontend served by Brain Service. |
 
@@ -190,14 +191,25 @@ days. These APIs require an OIDC session or the service-account operator key.
 
 ### Integration contract
 
-Add the dependency to the consumer `pom.xml`:
+Add the dependency to the consumer `pom.xml` (Maven) or `build.gradle(.kts)` (Gradle):
 
+**Maven:**
 ```xml
 <dependency>
     <groupId>io.github.yhoney-72</groupId>
     <artifactId>pulseops-spring-boot-starter</artifactId>
     <version>1.0.0</version>
 </dependency>
+```
+
+**Gradle (Groovy / Kotlin DSL):**
+```groovy
+// build.gradle
+implementation 'io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0'
+```
+```kotlin
+// build.gradle.kts
+implementation("io.github.yhoney-72:pulseops-spring-boot-starter:1.0.0")
 ```
 
 Annotate the application:

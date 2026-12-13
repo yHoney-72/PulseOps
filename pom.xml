@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.github.yhoney-72</groupId>
+    <artifactId>pulseops-parent</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <name>PulseOps</name>
+    <description>Root Maven aggregator for PulseOps modules</description>
+
+    <modules>
+        <module>pulseops-spring-boot-starter</module>
+        <module>consumer-verification</module>
+        <module>brain-service</module>
+        <module>mcp-server</module>
+        <module>eureka-server</module>
+        <module>api-gateway</module>
+        <module>order-service</module>
+        <module>payment-service</module>
+    </modules>
+</project>

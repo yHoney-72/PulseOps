@@ -16,7 +16,7 @@
 
 	<groupId>com.pulseops</groupId>
 	<artifactId>mcp-server</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.0</version>
 
 	<name>mcp-server</name>
 	<description>PulseOps MCP Server for operational tools</description>
