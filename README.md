@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/yHoney-72/PulseOps/actions/workflows/ci.yml/badge.svg)](https://github.com/yHoney-72/PulseOps/actions/workflows/ci.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.yhoney-72/pulseops-spring-boot-starter)](https://central.sonatype.com/artifact/io.github.yhoney-72/pulseops-spring-boot-starter)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3%2B-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Java](https://img.shields.io/badge/Java-17%2B-orange)](https://adoptium.net/)
+[![Build](https://img.shields.io/badge/Build-Maven%20%7C%20Gradle-02303A?logo=gradle&logoColor=white)](pulseops-spring-boot-starter/README.md#maven--gradle-dependency-consumption)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 PulseOps is a self-hostable control plane for connected Spring Boot services. Its
