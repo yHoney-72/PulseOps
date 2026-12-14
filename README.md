@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="pulseops-dashboard/public/favicon.svg" alt="PulseOps Logo" width="110" />
+</p>
+
 # PulseOps
 
 [![CI](https://github.com/yHoney-72/PulseOps/actions/workflows/ci.yml/badge.svg)](https://github.com/yHoney-72/PulseOps/actions/workflows/ci.yml)
